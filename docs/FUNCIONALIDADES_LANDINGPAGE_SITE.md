@@ -1,7 +1,7 @@
 # JuriOne Landing Page — Documentação de Funcionalidades
 
 > Documento de referência para LLMs. Descreve toda a estrutura, fluxos, conteúdo e comportamentos do site `jurione.com.br`.
-> **Atualizado em:** 2026-09-10 · **Versão:** 1.4
+> **Atualizado em:** 2026-11-21 · **Versão:** 1.5
 
 ---
 
@@ -50,7 +50,7 @@ Site de marketing/landing page do **JuriOne** (`jurione.com.br`). É um site est
 ```
 src/
 ├── pages/
-│   ├── Index.tsx             # Página principal (composição das 17 seções)
+│   ├── Index.tsx             # Página principal (composição das 17 seções, Header e Footer incluídos)
 │   ├── Campanha.tsx          # Landing page de campanha (standalone, sem Header/Footer da home)
 │   ├── Afiliado.tsx          # Fluxo de rastreamento de afiliados
 │   ├── PrivacyPolicy.tsx     # Política de privacidade
@@ -58,7 +58,7 @@ src/
 │   ├── LGPD.tsx              # Página LGPD
 │   └── NotFound.tsx          # 404
 ├── components/
-│   ├── landing/              # 17 seções da landing page
+│   ├── landing/              # 17 seções da landing page + LegalLayout
 │   │   ├── Header.tsx
 │   │   ├── Hero.tsx
 │   │   ├── Stats.tsx
@@ -67,6 +67,7 @@ src/
 │   │   ├── Apps.tsx
 │   │   ├── ProductDemo.tsx
 │   │   ├── AIHighlight.tsx
+│   │   ├── ClientPortal.tsx      # NOVA — Portal do Cliente (home)
 │   │   ├── Benefits.tsx
 │   │   ├── Customization.tsx
 │   │   ├── Testimonials.tsx
@@ -78,7 +79,8 @@ src/
 │   │   └── LegalLayout.tsx
 │   └── ui/                   # 48 componentes shadcn/ui
 ├── config/
-│   └── site.ts               # Variáveis de contato lidas do .env
+│   ├── site.ts               # Variáveis de contato lidas do .env
+│   └── portal-cliente.content.ts  # NOVO — textos e dados do mock do Portal do Cliente (home + /campanha)
 ├── services/
 │   ├── api.ts                # enviarContato() → POST /api/contato · cadastroRapido()
 │   └── planos.ts             # fetchPlanosPublicos() → GET /api/planos/publicos
@@ -92,7 +94,7 @@ src/
 
 ## 5. Seções da Landing Page (Ordem de Renderização)
 
-> A landing page agora possui **17 seções** (era 16). A nova seção `ImportAutomation` foi inserida entre `Features` e `Apps`.
+> A home renderiza **17 seções** (Header e Footer incluídos). `ImportAutomation` fica entre `Features` e `Apps`; `ClientPortal` (novo) fica entre `AIHighlight` e `Benefits`.
 
 ### 5.1 Header
 
@@ -197,7 +199,28 @@ Seção de destaque das capacidades de IA com:
 
 ---
 
-### 5.9 Benefits *(era 5.8)*
+### 5.9 ClientPortal *(novo)*
+
+Seção `#portal-cliente` entre `AIHighlight` e `Benefits` (fundo `bg-secondary/30`), apresentando o **Portal do Cliente Final**: o escritório libera processos e o cliente acompanha, só para leitura, quando quiser. Componente `src/components/landing/ClientPortal.tsx`; textos e dados do mock em `src/config/portal-cliente.content.ts` (compartilhados com `/campanha`, ver 6.4). Layout em duas colunas (no mobile o texto vem antes do mock).
+
+- **Cabeçalho:** eyebrow "Portal do Cliente", título "Seu cliente acompanha o processo *quando quiser*" e parágrafo de apoio.
+- **4 benefícios** (ícones Lucide, animação Framer Motion):
+
+| Benefício | O que afirma |
+|-----------|--------------|
+| Você decide o que o cliente vê | Compartilha o processo direto do cadastro e convida o cliente por e-mail; honorários, valor da causa e outras informações sensíveis só aparecem se liberados; "ver como o cliente vê" antes de compartilhar |
+| Acompanhamento a qualquer hora | Linha do tempo, fases já percorridas e situação do processo, no celular ou no computador |
+| Prazos, audiências e avisos | Próximas datas liberadas e aviso de novidades no portal e, se o cliente preferir, por e-mail |
+| Documentos e contratos para baixar | Arquivos e contratos liberados disponíveis para download |
+
+- **3 chips:** Somente leitura · Convite + código por e-mail · Funciona no celular.
+- **Mock visual (decorativo, `aria-hidden`, dados fictícios):** janela do portal ("Costa & Barros Advocacia", processo trabalhista, fases Distribuição → Contestação → Audiência → Sentença, próxima data e últimos andamentos) e cartão "Você controla o que o cliente vê" (Andamentos, Prazos e audiências e Documentos *Liberado*; Honorários e Valor da causa *Oculto*). Legenda "Exemplo ilustrativo com dados fictícios." acima do mock. A partir de `lg` o cartão encosta na borda inferior da janela sem cobrir conteúdo.
+- **CTA:** "Começar Trial Grátis" → `redirectToTrial()` (mesmo destino do Header e do Hero).
+- Todo o texto descreve o que o Portal do Cliente Final faz de fato (ver `portal-cliente-frontend/docs/FUNCIONALIDADES_PORTAL_CLIENTE.md`). Não há promessa de plano específico nem números de desempenho.
+
+---
+
+### 5.10 Benefits *(era 5.8)*
 
 Seção de benefícios com dois blocos:
 
@@ -218,7 +241,7 @@ Seção de benefícios com dois blocos:
 
 ---
 
-### 5.10 Customization *(era 5.9)*
+### 5.11 Customization *(era 5.9)*
 
 Seção voltada para **escritórios médios e grandes** que precisam de solução white-label ou exclusiva:
 
@@ -228,7 +251,7 @@ Seção voltada para **escritórios médios e grandes** que precisam de soluçã
 
 ---
 
-### 5.11 Testimonials *(era 5.10)*
+### 5.12 Testimonials *(era 5.10)*
 
 **3 depoimentos** de advogados fictícios com 5 estrelas:
 
@@ -240,7 +263,7 @@ Seção voltada para **escritórios médios e grandes** que precisam de soluçã
 
 ---
 
-### 5.12 Pricing *(era 5.11 — carregamento dinâmico via API)*
+### 5.13 Pricing *(era 5.11 — carregamento dinâmico via API)*
 
 Os planos **não são mais estáticos** — são carregados via `usePlanos()` → `GET /api/planos/publicos`. O componente renderiza **4 colunas** baseado nos planos ativos retornados pela API, ordenados pelo campo `ordem`.
 
@@ -260,7 +283,7 @@ Os planos **não são mais estáticos** — são carregados via `usePlanos()` �
 
 ---
 
-### 5.13 FAQ *(era 5.12)*
+### 5.14 FAQ *(era 5.12)*
 
 **8 perguntas frequentes** em componente Accordion (Radix UI):
 
@@ -275,7 +298,7 @@ Os planos **não são mais estáticos** — são carregados via `usePlanos()` �
 
 ---
 
-### 5.14 Contact *(era 5.13)*
+### 5.15 Contact *(era 5.13)*
 
 Formulário de contato com dois blocos:
 
@@ -299,7 +322,7 @@ Formulário de contato com dois blocos:
 
 ---
 
-### 5.15 CTA *(era 5.14)*
+### 5.16 CTA *(era 5.14)*
 
 - Seção de chamada para ação de encerramento
 - Botão primário: "Começar Trial" → `jurione.app.br/register`
@@ -308,7 +331,7 @@ Formulário de contato com dois blocos:
 
 ---
 
-### 5.16 Footer *(era 5.15)*
+### 5.17 Footer *(era 5.15)*
 
 - Logo e tagline do JuriOne
 - Informações de contato (e-mail, telefone, localização — via `SITE_CONTACT`)
@@ -336,6 +359,7 @@ Página standalone criada para receber tráfego pago (Google Ads, Meta Ads). **N
 | Antes/Depois | Bloco de alerta "Prazo perdido = processo perdido" + comparativo 6×6 sem/com JuriOne |
 | Importação CNJ/OAB *(novo)* | Grid 2×2 com 4 cards: Importação via CNJ, Importação em Massa via OAB, Monitoramento Automático, Clientes Importados Automaticamente |
 | Chat com IA *(novo)* | Mock visual de chat com 4 capabilities + CTA "Testar o Chat com IA" |
+| Portal do Cliente *(novo)* | Mock do portal + cartão de controle de visibilidade, 4 benefícios, 3 chips e CTA "Começar Trial Grátis →" (ver 6.4) |
 | Funcionalidades | Grid 3×3 com 9 funcionalidades (3 destacadas: Controle de Prazos, Gestão de Processos, Chat com IA Jurídica) |
 | Screenshot do sistema | Imagem `/tela-do-sistema.png` em frame de browser simulado |
 | Como funciona | 3 passos numerados |
@@ -389,11 +413,18 @@ Mock visual de assistente de IA jurídico com:
   4. Relatórios e análises sob demanda
 - CTA "Testar o Chat com IA" abre modal com plano `"trial"`
 
-### 6.4 Pricing da Campanha — carregamento dinâmico *(mudança)*
+### 6.4 Seção Portal do Cliente *(novo)*
+
+Entre "Chat com IA" e "Funcionalidades". Mesmo conteúdo da seção 5.9 da home (importado de `src/config/portal-cliente.content.ts`), no visual dark da campanha (estilos inline, como o resto da página):
+- Eyebrow, título "Seu cliente acompanha o processo *quando quiser.*" e subtítulo no padrão `slabel`/`stitle`/`ssub`.
+- Grade de 2 colunas (1 no mobile): à esquerda o mock do portal (`CampPortalMock`, decorativo, `aria-hidden`) com o cartão "Você controla o que o cliente vê"; à direita os 4 benefícios (emoji em caixa), os 3 chips e o CTA.
+- **CTA "Começar Trial Grátis →"** abre o `CadastroModal` com plano `trial` (dispara `signup_modal_open`, como os demais CTAs).
+
+### 6.5 Pricing da Campanha — carregamento dinâmico *(mudança)*
 
 Os planos agora são carregados da API via `usePlanos()` (mesmo hook da home) em vez de serem estáticos. Exibe **4 planos** ordenados pelo campo `ordem` retornado pela API, com spinner de loading durante a busca. Cada plano mostra features com status colorido e botão que abre o `CadastroModal` com o plano correspondente.
 
-### 6.5 Eventos GTM da Página de Campanha
+### 6.6 Eventos GTM da Página de Campanha
 
 | Evento | Quando dispara | Payload |
 |--------|---------------|---------|
@@ -404,7 +435,7 @@ Os planos agora são carregados da API via `usePlanos()` (mesmo hook da home) em
 
 O evento `trial_signup` é o **key event** configurado no Google Ads para contabilizar conversões de campanha.
 
-### 6.6 Endpoint de Backend
+### 6.7 Endpoint de Backend
 
 `POST /api/auth/cadastro-rapido` — público, sem auth, com rate limit dedicado (5 req/15min por IP).
 
@@ -645,6 +676,7 @@ Todas renderizadas via `LegalLayout.tsx` (wrapper com navegação e rodapé simp
 | Header "Começar Trial" | `jurione.app.br/register` |
 | Hero CTA primário | `jurione.app.br/register` |
 | Cards de Pricing | `{systemUrl}/auth/signup?plan=PLANO&source=landing_pricing&utm_source=landing_pricing&utm_campaign=paid_plan_pricing[&ref=CODE]` (nova aba) |
+| Seção Portal do Cliente — "Começar Trial Grátis" *(novo)* | `redirectToTrial()` (mesmo destino do Header/Hero) |
 | Seção CTA final | `jurione.app.br/register` |
 | Sistema de Afiliados | `jurione.app.br/register?ref=CODE` |
 | Header "Entrar" | `jurione.app.br` (login existente) |
@@ -658,6 +690,7 @@ Todas renderizadas via `LegalLayout.tsx` (wrapper com navegação e rodapé simp
 | Hero CTA primário | Abre modal de cadastro rápido (plano `trial`) |
 | "Ver Planos e Preços" | Âncora `#planos` (rolagem suave, sem redirecionar) |
 | CTA "Testar o Chat com IA" | Abre modal de cadastro rápido (plano `trial`) |
+| CTA "Começar Trial Grátis →" (Portal do Cliente) *(novo)* | Abre modal de cadastro rápido (plano `trial`) |
 | Botão plano Básico | Abre modal de cadastro rápido (plano `basico`) |
 | Botão plano Intermediário | Abre modal de cadastro rápido (plano `intermediario`) |
 | Botão plano Profissional | Abre modal de cadastro rápido (plano `profissional`) |

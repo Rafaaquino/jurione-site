@@ -5,6 +5,14 @@ import {
   usePlanos,
   type FeatureStatus as CampFeatureStatus,
 } from "@/hooks/use-planos";
+import {
+  PORTAL_CLIENTE_CHIPS,
+  PORTAL_CLIENTE_COPY,
+  PORTAL_CLIENTE_FEATURES,
+  PORTAL_CLIENTE_MOCK,
+  type PortalChipId,
+  type PortalFeatureId,
+} from "@/config/portal-cliente.content";
 
 const APP_URL = import.meta.env.VITE_API_SITE;
 
@@ -810,6 +818,358 @@ function CampStatusDot({ status }: { status: CampFeatureStatus }) {
   if (status === "limited")
     return <span style={{ ...base, background: "#FBBF24" }} />;
   return <span style={{ ...base, background: "rgba(148,163,184,.3)" }} />;
+}
+
+// ─── Portal do Cliente (mock) ─────────────────────────────────────────────────
+
+const PORTAL_FEATURE_ICONS: Record<PortalFeatureId, string> = {
+  compartilhar: "🔐",
+  acompanhamento: "📍",
+  agenda: "📅",
+  documentos: "📄",
+};
+
+const PORTAL_CHIP_ICONS: Record<PortalChipId, string> = {
+  leitura: "👁️",
+  acesso: "🔑",
+  celular: "📱",
+};
+
+const PORTAL_MOCK_LABEL: React.CSSProperties = {
+  fontSize: "11px",
+  fontWeight: 600,
+  color: "#64748B",
+  marginBottom: "10px",
+};
+
+/** Janela do portal como o cliente vê + painel do escritório. Decorativo: dados fictícios. */
+function CampPortalMock({ isMobile }: { isMobile: boolean }) {
+  const m = PORTAL_CLIENTE_MOCK;
+
+  return (
+    <div aria-hidden="true">
+      <div style={{ ...PORTAL_MOCK_LABEL, marginBottom: "12px" }}>
+        {PORTAL_CLIENTE_COPY.mockCaption}
+      </div>
+      <div
+        style={{
+          background: "rgba(15,23,42,.95)",
+          border: "1px solid rgba(99,102,241,.2)",
+          borderRadius: "20px",
+          overflow: "hidden",
+          boxShadow: "0 24px 64px rgba(0,0,0,.4)",
+        }}
+      >
+        {/* Barra do portal */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            padding: "16px 20px",
+            borderBottom: "1px solid rgba(99,102,241,.12)",
+            background: "rgba(99,102,241,.06)",
+          }}
+        >
+          <div
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "10px",
+              background: "linear-gradient(135deg, #6366F1, #3B82F6)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "16px",
+              fontWeight: 800,
+              color: "#fff",
+              flexShrink: 0,
+            }}
+          >
+            {m.escritorioInicial}
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: 700,
+                color: "#E2E8F0",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {m.escritorio}
+            </div>
+            <div style={{ fontSize: "11px", color: "#64748B" }}>
+              {m.subtitulo}
+            </div>
+          </div>
+          <div style={{ position: "relative", fontSize: "18px", flexShrink: 0 }}>
+            🔔
+            <span
+              style={{
+                position: "absolute",
+                top: "-6px",
+                right: "-8px",
+                width: "16px",
+                height: "16px",
+                borderRadius: "50%",
+                background: "#F59E0B",
+                color: "#0F172A",
+                fontSize: "10px",
+                fontWeight: 800,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {m.avisosNaoLidos}
+            </span>
+          </div>
+        </div>
+
+        <div style={{ padding: isMobile ? "20px" : "20px 20px 40px" }}>
+          {/* Processo */}
+          <div style={{ fontSize: "13px", color: "#94A3B8" }}>
+            {m.saudacao}
+          </div>
+          <div
+            style={{
+              fontSize: "17px",
+              fontWeight: 800,
+              color: "#F1F5F9",
+              marginTop: "2px",
+              wordBreak: "break-all",
+            }}
+          >
+            {m.processo.numero}
+          </div>
+          <div style={{ display: "flex", gap: "8px", margin: "10px 0 20px" }}>
+            <span
+              style={{
+                background: "rgba(99,102,241,.15)",
+                color: "#A5B4FC",
+                fontSize: "11px",
+                fontWeight: 700,
+                borderRadius: "20px",
+                padding: "3px 10px",
+              }}
+            >
+              {m.processo.area}
+            </span>
+            <span
+              style={{
+                background: "rgba(34,197,94,.12)",
+                color: "#4ADE80",
+                fontSize: "11px",
+                fontWeight: 700,
+                borderRadius: "20px",
+                padding: "3px 10px",
+              }}
+            >
+              {m.processo.situacao}
+            </span>
+          </div>
+
+          {/* Fases percorridas */}
+          <div style={PORTAL_MOCK_LABEL}>{m.fasesTitulo}</div>
+          <div style={{ display: "flex", marginBottom: "20px" }}>
+            {m.fases.map((fase, i) => (
+              <div
+                key={fase.label}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  position: "relative",
+                }}
+              >
+                {i > 0 && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "11px",
+                      right: "50%",
+                      width: "100%",
+                      height: "2px",
+                      background:
+                        fase.estado === "futura"
+                          ? "rgba(148,163,184,.2)"
+                          : "#6366F1",
+                    }}
+                  />
+                )}
+                <span
+                  style={{
+                    position: "relative",
+                    zIndex: 1,
+                    width: "24px",
+                    height: "24px",
+                    borderRadius: "50%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "11px",
+                    fontWeight: 800,
+                    ...(fase.estado === "feita"
+                      ? {
+                          background: "linear-gradient(135deg, #6366F1, #3B82F6)",
+                          color: "#fff",
+                        }
+                      : fase.estado === "atual"
+                        ? {
+                            background: "#0F172A",
+                            border: "2px solid #818CF8",
+                            color: "#A5B4FC",
+                          }
+                        : {
+                            background: "rgba(148,163,184,.15)",
+                            color: "#64748B",
+                          }),
+                  }}
+                >
+                  {fase.estado === "feita" ? "✓" : i + 1}
+                </span>
+                <span
+                  style={{
+                    marginTop: "6px",
+                    fontSize: "11px",
+                    textAlign: "center",
+                    lineHeight: 1.2,
+                    color: fase.estado === "atual" ? "#F1F5F9" : "#64748B",
+                    fontWeight: fase.estado === "atual" ? 700 : 400,
+                  }}
+                >
+                  {fase.label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Próxima data */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              background: "rgba(245,158,11,.08)",
+              border: "1px solid rgba(245,158,11,.25)",
+              borderRadius: "12px",
+              padding: "12px 16px",
+              marginBottom: "20px",
+            }}
+          >
+            <span style={{ fontSize: "20px" }}>🗓️</span>
+            <div>
+              <div style={{ fontSize: "11px", color: "#94A3B8" }}>
+                {m.proximaData.rotulo}
+              </div>
+              <div
+                style={{ fontSize: "13px", fontWeight: 700, color: "#F1F5F9" }}
+              >
+                {m.proximaData.titulo}{" "}
+                <span style={{ fontWeight: 400, color: "#94A3B8" }}>
+                  · {m.proximaData.quando}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Andamentos */}
+          <div style={PORTAL_MOCK_LABEL}>{m.andamentosTitulo}</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {m.andamentos.map((a) => (
+              <div
+                key={a.data + a.titulo}
+                style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}
+              >
+                <span
+                  style={{
+                    marginTop: "6px",
+                    width: "8px",
+                    height: "8px",
+                    borderRadius: "50%",
+                    background: "#6366F1",
+                    flexShrink: 0,
+                  }}
+                />
+                <span style={{ flex: 1, fontSize: "13px", color: "#E2E8F0" }}>
+                  {a.titulo}
+                </span>
+                <span
+                  style={{ fontSize: "12px", color: "#64748B", flexShrink: 0 }}
+                >
+                  {a.data}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Painel do escritório — o que fica visível ao cliente */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
+          ...(isMobile
+            ? { marginTop: "14px" }
+            : { marginTop: "-32px", marginLeft: "auto", marginRight: "24px", width: "270px" }),
+          background: "#0D1120",
+          border: "1px solid rgba(99,102,241,.3)",
+          borderRadius: "14px",
+          padding: "14px 16px",
+          boxShadow: "0 16px 40px rgba(0,0,0,.5)",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "13px",
+            fontWeight: 700,
+            color: "#E2E8F0",
+            marginBottom: "10px",
+          }}
+        >
+          {m.controleTitulo}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          {m.liberacoes.map((item) => (
+            <div
+              key={item.rotulo}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "12px",
+                fontSize: "13px",
+                color: item.ativo ? "#E2E8F0" : "#64748B",
+              }}
+            >
+              {item.rotulo}
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  borderRadius: "20px",
+                  padding: "2px 9px",
+                  ...(item.ativo
+                    ? { background: "rgba(34,197,94,.12)", color: "#4ADE80" }
+                    : {
+                        background: "rgba(148,163,184,.12)",
+                        color: "#64748B",
+                      }),
+                }}
+              >
+                {item.ativo ? m.liberadoLabel : m.ocultoLabel}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function Campanha() {
@@ -1880,6 +2240,119 @@ export default function Campanha() {
                 }}
               >
                 Testar o Chat com IA →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── PORTAL DO CLIENTE ────────────────────────────────────── */}
+      <section style={S.sec}>
+        <div style={S.con}>
+          <span style={S.slabel}>{PORTAL_CLIENTE_COPY.eyebrow}</span>
+          <h2 style={S.stitle}>
+            {PORTAL_CLIENTE_COPY.title}
+            <br />
+            <span style={GT}>{PORTAL_CLIENTE_COPY.titleHighlight}.</span>
+          </h2>
+          <p style={S.ssub}>{PORTAL_CLIENTE_COPY.description}</p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+              gap: isMobile ? "32px" : "48px",
+              marginTop: "56px",
+              alignItems: "center",
+            }}
+          >
+            <CampPortalMock isMobile={isMobile} />
+
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+            >
+              {PORTAL_CLIENTE_FEATURES.map((f) => (
+                <div
+                  key={f.id}
+                  style={{
+                    display: "flex",
+                    gap: "16px",
+                    alignItems: "flex-start",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      borderRadius: "12px",
+                      background: "rgba(99,102,241,.1)",
+                      border: "1px solid rgba(99,102,241,.2)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "20px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {PORTAL_FEATURE_ICONS[f.id]}
+                  </div>
+                  <div>
+                    <div
+                      style={{
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        color: "#E2E8F0",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      {f.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "13px",
+                        color: "#94A3B8",
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {f.description}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {PORTAL_CLIENTE_CHIPS.map((chip) => (
+                  <span
+                    key={chip.id}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      background: "rgba(99,102,241,.08)",
+                      border: "1px solid rgba(99,102,241,.2)",
+                      borderRadius: "20px",
+                      padding: "5px 12px",
+                      fontSize: "12px",
+                      color: "#CBD5E1",
+                    }}
+                  >
+                    <span aria-hidden="true">{PORTAL_CHIP_ICONS[chip.id]}</span>
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+
+              <button
+                onClick={() => openModal("trial")}
+                style={{
+                  ...S.btnPri,
+                  marginTop: "8px",
+                  fontSize: "15px",
+                  alignSelf: isMobile ? "stretch" : "flex-start",
+                  justifyContent: "center",
+                }}
+              >
+                {PORTAL_CLIENTE_COPY.cta} →
               </button>
             </div>
           </div>
