@@ -1,263 +1,465 @@
 import { LegalLayout } from "@/components/landing/LegalLayout";
-import { SITE_CONTACT } from "@/config/site";
+import { LEGAL_UPDATED, RETENTION, SUBPROCESSORS } from "@/config/legal";
+import { COMPANY, SITE_CONTACT } from "@/config/site";
+
+const LEGAL_BASES = [
+  {
+    purpose: "Criar e manter a conta, autenticar o acesso e prestar o serviço contratado",
+    basis: "Execução de contrato (art. 7º, V)",
+  },
+  {
+    purpose: "Cobrança, pagamentos e obrigações fiscais",
+    basis: "Execução de contrato (art. 7º, V) e cumprimento de obrigação legal (art. 7º, II)",
+  },
+  {
+    purpose: "Segurança, prevenção a fraudes e abusos e registros de acesso",
+    basis: "Legítimo interesse (art. 7º, IX) e cumprimento de obrigação legal (art. 7º, II)",
+  },
+  {
+    purpose: "Suporte, diagnóstico e melhoria da plataforma, inclusive gravação de sessão e monitoramento de erros",
+    basis: "Legítimo interesse (art. 7º, IX)",
+  },
+  {
+    purpose: "Comunicações sobre o serviço (avisos, cobrança, alterações)",
+    basis: "Execução de contrato (art. 7º, V)",
+  },
+  {
+    purpose: "Atender mensagens e solicitações enviadas pelo formulário de contato",
+    basis: "Procedimentos preliminares relacionados a contrato (art. 7º, V) e legítimo interesse (art. 7º, IX)",
+  },
+  {
+    purpose: "Comunicações comerciais e de marketing",
+    basis:
+      "Consentimento (art. 7º, I) e, para clientes, legítimo interesse (art. 7º, IX), com opção de descadastro em cada mensagem",
+  },
+  {
+    purpose: "Cookies de estatística e de publicidade no site",
+    basis: "Consentimento (art. 7º, I)",
+  },
+  {
+    purpose: "Integrações opcionais, como o Google Calendar",
+    basis: "Consentimento do usuário (art. 7º, I) e execução de contrato (art. 7º, V)",
+  },
+  {
+    purpose: "Cumprir obrigações legais e exercer direitos em processos judiciais, administrativos ou arbitrais",
+    basis: "Cumprimento de obrigação legal (art. 7º, II) e exercício regular de direitos (art. 7º, VI)",
+  },
+];
 
 const PrivacyPolicy = () => {
-  const privacyEmail = SITE_CONTACT.privacyEmail || SITE_CONTACT.contactEmail;
+  const privacyEmail = SITE_CONTACT.privacyEmail;
+  const dpoEmail = SITE_CONTACT.dpoEmail;
 
   return (
-    <LegalLayout
-      title="Política de Privacidade"
-      lastUpdated="15 de setembro de 2026"
-    >
-      <section>
-        <h2>1. Informações Coletadas</h2>
+    <LegalLayout title="Política de Privacidade" lastUpdated={LEGAL_UPDATED}>
+      <section id="controlador">
+        <h2>1. Quem é o controlador e como falar conosco</h2>
         <p>
-          O JuriOne coleta informações necessárias para prestação de serviços jurídicos 
-          de automação e gestão. As informações coletadas incluem:
-        </p>
-        <h3>1.1. Dados Pessoais</h3>
-        <ul>
-          <li>Nome completo</li>
-          <li>Endereço de e-mail</li>
-          <li>Telefone</li>
-          <li>CPF/CNPJ</li>
-          <li>Número da OAB (para advogados)</li>
-          <li>Endereço completo (CEP, logradouro, número, complemento, bairro, cidade, estado)</li>
-          <li>Data de nascimento</li>
-          <li>Foto de perfil (opcional)</li>
-        </ul>
-
-        <h3>1.2. Dados de Empresa (Tenant)</h3>
-        <ul>
-          <li>Razão social ou nome fantasia</li>
-          <li>CNPJ</li>
-          <li>Endereço comercial</li>
-          <li>Dados de contato comercial</li>
-          <li>Logo da empresa (opcional)</li>
-        </ul>
-
-        <h3>1.3. Dados de Clientes do Escritório</h3>
-        <ul>
-          <li>Informações de pessoas físicas (nome, CPF, RG, endereço, documentos)</li>
-          <li>Informações de pessoas jurídicas (razão social, CNPJ, representante legal)</li>
-          <li>Dados bancários (quando necessário para operações financeiras)</li>
-          <li>Documentos e contratos relacionados</li>
-        </ul>
-
-        <h3>1.4. Dados de Processos Jurídicos</h3>
-        <ul>
-          <li>Número do processo</li>
-          <li>Vara e comarca</li>
-          <li>Dados das partes envolvidas</li>
-          <li>Documentos processuais</li>
-          <li>Petições e contestações</li>
-          <li>Prazos e movimentações processuais</li>
-        </ul>
-
-        <h3>1.5. Dados de Uso da Plataforma</h3>
-        <ul>
-          <li>Logs técnicos e de segurança (ex.: autenticação e eventos relevantes)</li>
-          <li>Informações de dispositivo e navegador (user agent)</li>
-          <li>Endereço IP</li>
-          <li>Registros de ações relevantes para segurança, suporte e auditoria</li>
-        </ul>
-
-        <h3>1.6. Dados de Integrações com Calendários Externos</h3>
-        <p>
-          Caso você opte por conectar sua conta Google à plataforma (integração com Google
-          Calendar), coletamos e tratamos adicionalmente:
-        </p>
-        <ul>
-          <li>E-mail da conta Google conectada</li>
-          <li>
-            Tokens de acesso e atualização (access/refresh token) emitidos pelo Google,
-            armazenados de forma cifrada
-          </li>
-          <li>
-            Dados dos eventos da sua agenda JuriOne (título, descrição, data e horário)
-            enviados ao Google para manter a sincronização
-          </li>
-        </ul>
-        <p>
-          Essa integração é opcional e só é ativada mediante sua autorização explícita
-          (consentimento OAuth do Google). Você pode desconectá-la a qualquer momento na
-          plataforma; ao desconectar, os tokens armazenados são excluídos permanentemente,
-          não apenas invalidados.
-        </p>
-      </section>
-
-      <section>
-        <h2>2. Finalidade do Tratamento</h2>
-        <p>Utilizamos os dados coletados para:</p>
-        <ul>
-          <li>Prestação de serviços de gestão jurídica e automação</li>
-          <li>Criação e gerenciamento de contas de usuários e empresas</li>
-          <li>Processamento de pagamentos e assinaturas</li>
-          <li>Geração de petições e documentos jurídicos com inteligência artificial</li>
-          <li>Gestão de processos, clientes e contratos</li>
-          <li>Envio de notificações sobre prazos, movimentações e eventos importantes</li>
-          <li>
-            Sincronização de eventos e compromissos da agenda com calendários externos
-            (Google Calendar), mediante conexão e autorização explícita do usuário
-          </li>
-          <li>Melhoria contínua da plataforma e experiência do usuário</li>
-          <li>Cumprimento de obrigações legais e regulatórias</li>
-          <li>Comunicação sobre atualizações, novidades e suporte técnico</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>3. Compartilhamento de Dados</h2>
-        <p>
-          Não vendemos, alugamos ou comercializamos seus dados pessoais. Podemos compartilhar 
-          informações apenas nas seguintes situações:
+          O {COMPANY.product} é desenvolvido, mantido e operado pela <strong>{COMPANY.brand}</strong> (nome empresarial:{" "}
+          {COMPANY.legalName}, {COMPANY.legalForm}, nome fantasia {COMPANY.tradeName}), CNPJ{" "}
+          <strong>{COMPANY.cnpj}</strong>, com sede cadastral em {COMPANY.seat} e endereço de atendimento em{" "}
+          {COMPANY.serviceAddress}. É a controladora dos dados que a Seção 2 indica como tais.
         </p>
         <ul>
           <li>
-            <strong>Prestadores de Serviços:</strong> Empresas que nos auxiliam na operação 
-            (hospedagem, processamento de pagamentos como Stripe, serviços de e-mail)
+            <strong>Canal de privacidade e do encarregado:</strong>{" "}
+            <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
           </li>
           <li>
-            <strong>Provedores de IA:</strong> Para funcionalidades de IA (ex.: geração de documentos),
-            podemos utilizar provedores como OpenAI. O conteúdo enviado é tratado conforme a finalidade
-            da solicitação e as políticas do provedor aplicável.
+            <strong>Encarregado pelo tratamento de dados pessoais (LGPD, art. 41):</strong> o titular da {COMPANY.brand},
+            identificado acima, que atende pelo e-mail <a href={`mailto:${dpoEmail}`}>{dpoEmail}</a> e é o canal de
+            comunicação com os titulares e com a Autoridade Nacional de Proteção de Dados (ANPD).
           </li>
           <li>
-            <strong>Integração com Google Calendar:</strong> Caso você opte por conectar sua conta
-            Google, enviamos ao Google os dados dos eventos da sua agenda JuriOne (título, descrição,
-            data e horário) para mantê-los sincronizados, dentro do escopo de acesso a eventos
-            autorizado por você no consentimento OAuth. Essa integração é opcional e pode ser
-            desconectada a qualquer momento na plataforma. O uso e a transferência de informações
-            recebidas das APIs do Google por meio desta integração seguem a{" "}
-            <a
-              href="https://developers.google.com/terms/api-services-user-data-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Política de Dados do Usuário dos Serviços de API do Google
-            </a>
-            , incluindo os requisitos de Uso Limitado (Limited Use).
-          </li>
-          <li>
-            <strong>Obrigações Legais:</strong> Quando necessário para cumprir leis, regulamentos 
-            ou processos judiciais
-          </li>
-          <li>
-            <strong>Com seu Consentimento:</strong> Em outras situações, apenas com seu 
-            consentimento explícito
+            <strong>Formulário:</strong> <a href="/#contato">jurione.com.br/#contato</a>
           </li>
         </ul>
       </section>
 
-      <section>
-        <h2>4. Segurança dos Dados</h2>
+      <section id="papeis">
+        <h2>2. Nossos papéis: controladora e operadora</h2>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Dados</th>
+                <th>Quem decide sobre o tratamento</th>
+                <th>Nosso papel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cadastro do Contratante e dos usuários, cobrança, segurança e uso da plataforma e do site, contatos comerciais, afiliados</td>
+                <td>{COMPANY.brand}</td>
+                <td>Controladora</td>
+              </tr>
+              <tr>
+                <td>Dados de clientes do escritório, de partes e de processos, documentos e contratos inseridos na plataforma</td>
+                <td>O Contratante (escritório, profissional ou empresa)</td>
+                <td>Operadora, seguindo as instruções do Contratante (Termos de Uso, Cláusula 13)</td>
+              </tr>
+              <tr>
+                <td>Dados de Clientes Finais que acessam o Portal e os aplicativos</td>
+                <td>O Contratante, quanto ao que é compartilhado; a {COMPANY.brand}, quanto aos registros de segurança do acesso</td>
+                <td>Operadora e, para os registros de segurança, controladora</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p>
-          Implementamos medidas técnicas e organizacionais para proteger seus dados:
+          <strong>Se você é cliente de um escritório</strong> que usa o {COMPANY.product} e quer exercer direitos sobre os
+          dados do seu processo, fale primeiro com o seu escritório, que é o controlador desses dados. Se nos procurar,
+          encaminharemos o pedido a ele.
         </p>
+      </section>
+
+      <section id="dados">
+        <h2>3. Dados que tratamos</h2>
+        <h3>3.1. Contratantes e usuários</h3>
         <ul>
-          <li>Criptografia de dados em trânsito (HTTPS/TLS)</li>
+          <li>Nome completo, e-mail, telefone, CPF ou CNPJ, número de inscrição na OAB (para advogados) e foto de perfil (opcional);</li>
+          <li>Endereço e data de nascimento, quando informados;</li>
+          <li>Dados da empresa ou escritório: razão social ou nome fantasia, CNPJ, endereço comercial, contatos e logotipo;</li>
+          <li>Credenciais de acesso. As senhas são guardadas de forma protegida (não em texto legível).</li>
+        </ul>
+
+        <h3>3.2. Pagamento e cobrança</h3>
+        <p>
+          Dados de cobrança e de assinatura (plano, valores, datas, status). Os dados do cartão são tratados diretamente pela
+          Stripe; não os armazenamos.
+        </p>
+
+        <h3>3.3. Conteúdo do Contratante (como operadora)</h3>
+        <ul>
+          <li>Dados de pessoas físicas (nome, CPF, RG, endereço, documentos) e de pessoas jurídicas (razão social, CNPJ, representantes);</li>
+          <li>Dados bancários, quando necessários para operações financeiras;</li>
+          <li>Dados de processos: número, vara e comarca, partes, documentos, petições, contestações, prazos e movimentações;</li>
+          <li>Contratos, propostas, tarefas, notas, registros de horas e outros documentos inseridos pelos usuários.</li>
+        </ul>
+
+        <h3>3.4. Clientes Finais (Portal do Cliente Final e aplicativos)</h3>
+        <p>
+          Nome e e-mail informados pelo Contratante, o código de acesso enviado por e-mail (guardado apenas de forma
+          protegida), o identificador do aparelho e a plataforma usada, o endereço IP e o registro dos acessos mais
+          importantes (entrada, abertura de processo e download de arquivo), e a preferência de avisos por e-mail.
+        </p>
+
+        <h3>3.5. Uso, segurança e diagnóstico</h3>
+        <ul>
+          <li>Endereço IP, tipo de navegador e dispositivo (user agent) e registros de autenticação e de ações relevantes;</li>
+          <li>Dados técnicos de erros e, no aplicativo do advogado, a gravação de sessão descrita na Seção 7.</li>
+        </ul>
+
+        <h3>3.6. Integrações</h3>
+        <ul>
           <li>
-            Criptografia de dados sensíveis (ex.: chaves de API, tokens de integrações como
-            Google Calendar), quando aplicável
+            <strong>Google Calendar</strong> (opcional): e-mail da conta Google conectada, tokens de acesso e de
+            atualização (armazenados de forma cifrada) e os dados dos eventos da agenda enviados ao Google (título,
+            descrição, data e horário).
           </li>
-          <li>Autenticação baseada em JWT (JSON Web Tokens)</li>
-          <li>Isolamento multi-tenant garantindo que dados de diferentes empresas não se misturem</li>
-          <li>Controle de acesso baseado em níveis (Administrador, Sênior, Pleno, Júnior)</li>
-          <li>Logs e trilhas de auditoria (ex.: autenticação e alterações relevantes)</li>
-          <li>Backups regulares e planos de recuperação de desastres</li>
-          <li>Monitoramento contínuo de segurança</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>5. Retenção de Dados</h2>
-        <p>
-          Mantemos seus dados enquanto sua conta estiver ativa ou enquanto necessário para:
-        </p>
-        <ul>
-          <li>Prestação dos serviços contratados</li>
-          <li>Cumprimento de obrigações legais e regulatórias</li>
-          <li>Resolução de disputas e aplicação de contratos</li>
-        </ul>
-        <p>
-          Ao encerrar sua conta, você pode solicitar a exclusão dos dados, exceto aqueles 
-          que devemos manter por obrigação legal.
-        </p>
-      </section>
-
-      <section>
-        <h2>6. Seus Direitos (LGPD)</h2>
-        <p>Você tem direito a:</p>
-        <ul>
-          <li><strong>Confirmação e Acesso:</strong> Saber se tratamos seus dados e acessá-los</li>
-          <li><strong>Correção:</strong> Solicitar correção de dados incompletos ou desatualizados</li>
-          <li><strong>Anonimização, Bloqueio ou Eliminação:</strong> Solicitar remoção de dados desnecessários</li>
-          <li><strong>Portabilidade:</strong> Receber seus dados em formato estruturado</li>
-          <li><strong>Revogação do Consentimento:</strong> Retirar consentimento quando aplicável</li>
-          <li><strong>Informação:</strong> Obter informações sobre compartilhamento de dados</li>
-        </ul>
-        <p>
-          Para exercer seus direitos, utilize nosso canal de privacidade:
-          {privacyEmail ? (
-            <>
-              {" "}
-              <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
-            </>
-          ) : (
-            <> consulte os canais de contato informados no site.</>
-          )}
-        </p>
-      </section>
-
-      <section>
-        <h2>7. Cookies e Tecnologias Similares</h2>
-        <p>
-          Utilizamos cookies e tecnologias similares para:
-        </p>
-        <ul>
-          <li>Autenticação e segurança da sessão</li>
-          <li>Melhorar a experiência de navegação</li>
-          <li>Analisar o uso da plataforma</li>
-        </ul>
-        <p>
-          Você pode configurar seu navegador para recusar cookies, mas isso pode afetar 
-          o funcionamento da plataforma.
-        </p>
-      </section>
-
-      <section>
-        <h2>8. Privacidade de Menores</h2>
-        <p>
-          Nossos serviços são destinados a profissionais do direito e empresas. Não coletamos 
-          intencionalmente dados de menores de 18 anos. Se tomarmos conhecimento de coleta 
-          inadvertida, tomaremos medidas para excluir essas informações.
-        </p>
-      </section>
-
-      <section>
-        <h2>9. Alterações nesta Política</h2>
-        <p>
-          Podemos atualizar esta Política de Privacidade periodicamente. Notificaremos sobre 
-          mudanças significativas através de e-mail ou aviso na plataforma. A data da última 
-          atualização está indicada no início deste documento.
-        </p>
-      </section>
-
-      <section>
-        <h2>10. Contato</h2>
-        <p>
-          Para dúvidas, solicitações ou exercício de direitos relacionados à privacidade, 
-          entre em contato:
-        </p>
-        <ul>
-          {privacyEmail ? (
-            <li>
-              <strong>E-mail:</strong> <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
-            </li>
-          ) : null}
           <li>
-            <strong>Encarregado de Dados (DPO):</strong> quando aplicável, o canal será divulgado
-            e atendido pelos meios informados nesta página.
+            <strong>Consulta de processos (Escavador):</strong> números de processo, inscrição na OAB e movimentações dos
+            processos consultados.
+          </li>
+          <li>
+            <strong>Inteligência artificial:</strong> os textos e os documentos enviados em cada solicitação e os
+            resultados devolvidos.
+          </li>
+        </ul>
+
+        <h3>3.7. Site institucional</h3>
+        <ul>
+          <li>Formulários de contato e de cadastro: nome, e-mail, telefone (opcional) e mensagem;</li>
+          <li>Código de afiliado e origem da campanha, quando você chega por um link de afiliado ou de anúncio;</li>
+          <li>Cookies, conforme a sua escolha (Seção 8).</li>
+        </ul>
+
+        <h3>3.8. Afiliados</h3>
+        <p>Dados cadastrais e de comissões das pessoas que participam do programa de afiliados.</p>
+      </section>
+
+      <section id="finalidades">
+        <h2>4. Para que usamos os dados e em que base legal</h2>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Finalidade</th>
+                <th>Base legal (LGPD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LEGAL_BASES.map((item) => (
+                <tr key={item.purpose}>
+                  <td>{item.purpose}</td>
+                  <td>{item.basis}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Para o Conteúdo do Contratante, a base legal é a escolhida pelo Contratante, como controlador; tratamos esses
+          dados somente para prestar o serviço, conforme as instruções dele.
+        </p>
+      </section>
+
+      <section id="compartilhamento">
+        <h2>5. Com quem compartilhamos</h2>
+        <p>
+          Não vendemos nem alugamos dados pessoais. Compartilhamos dados com os terceiros abaixo, somente na medida do
+          necessário para a finalidade indicada, e com autoridades quando a lei exigir.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Fornecedor</th>
+                <th>Finalidade</th>
+                <th>Dados</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SUBPROCESSORS.map((item) => (
+                <tr key={item.name}>
+                  <td>{item.name}</td>
+                  <td>{item.purpose}</td>
+                  <td>{item.data}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Também compartilhamos dados do Cliente Final com o Contratante que o convidou, e dados do Contratante com
+          autoridades públicas, quando houver ordem legal. A integração com o Google Calendar segue a{" "}
+          <a
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Política de Dados do Usuário dos Serviços de API do Google
+          </a>
+          , incluindo os requisitos de Uso Limitado.
+        </p>
+      </section>
+
+      <section id="transferencias">
+        <h2>6. Transferência internacional de dados</h2>
+        <p>
+          Alguns dos terceiros acima, em especial os de infraestrutura, inteligência artificial, e-mail, pagamentos e
+          monitoramento, tratam dados fora do Brasil, principalmente nos Estados Unidos. Nesses casos, adotamos um dos
+          mecanismos previstos no art. 33 da LGPD, como as cláusulas-padrão contratuais aprovadas pela ANPD (Resolução
+          CD/ANPD nº 19/2024), quando aplicável. Para saber mais, escreva para o canal de privacidade.
+        </p>
+      </section>
+
+      <section id="gravacao-de-sessao">
+        <h2>7. Gravação de sessão e monitoramento (LogRocket e Sentry)</h2>
+        <p>
+          No aplicativo do advogado, usamos o <strong>LogRocket</strong> para gravar a sessão de uso (telas, cliques,
+          navegação e requisições) e o <strong>Sentry</strong> para monitorar erros. Fazemos isso para dar suporte,
+          encontrar e corrigir falhas, proteger a plataforma e melhorar a experiência de uso.
+        </p>
+        <ul>
+          <li>
+            <strong>O que é mascarado:</strong> todos os campos de digitação (CPF, e-mail, telefone, valores e senhas),
+            os cabeçalhos de credenciais e o conteúdo das requisições de autenticação, de conta e de troca de senha.
+          </li>
+          <li>
+            <strong>O que pode ser registrado:</strong> o texto exibido na tela e o conteúdo das demais respostas da
+            plataforma, o que pode incluir dados de clientes e de processos do Contratante. Por isso o Contratante é
+            informado desse tratamento nos Termos de Uso (Cláusula 13.9).
+          </li>
+          <li>
+            <strong>Sentry:</strong> registra dados técnicos do erro, o endereço IP e o e-mail do usuário autenticado, para
+            investigar falhas e tentativas de ataque.
+          </li>
+          <li>
+            <strong>Quem acessa:</strong> apenas as pessoas que precisam dessas informações para as finalidades acima.
+          </li>
+          <li>
+            <strong>Prazo:</strong> os dados são mantidos pelo período configurado nos provedores, limitado ao necessário
+            para essas finalidades.
+          </li>
+          <li>
+            <strong>Base legal:</strong> legítimo interesse (art. 7º, IX). Você pode se opor a esse tratamento pelo canal
+            de privacidade, e analisaremos o pedido.
+          </li>
+          <li>O Portal do Cliente Final não usa gravação de sessão nem ferramentas de publicidade.</li>
+        </ul>
+      </section>
+
+      <section id="cookies">
+        <h2>8. Cookies e tecnologias similares</h2>
+        <p>
+          Quando você acessa o site, mostramos um aviso para você escolher quais cookies aceita.{" "}
+          <strong>Enquanto você não escolher, nenhum script de estatística ou de publicidade é carregado.</strong> Você pode
+          mudar a escolha quando quiser em &ldquo;Preferências de cookies&rdquo;, no rodapé do site. A escolha vale por 12
+          meses.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Para quê</th>
+                <th>O que usa</th>
+                <th>Precisa de consentimento?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Necessários</td>
+                <td>Segurança e funcionamento do site e do aplicativo, e o registro da sua escolha de cookies.</td>
+                <td>
+                  Armazenamento local do navegador (<code>jurione_cookie_consent</code>) no site; cookies de sessão de
+                  autenticação (HttpOnly) no aplicativo.
+                </td>
+                <td>Não</td>
+              </tr>
+              <tr>
+                <td>Estatística</td>
+                <td>Entender como o site é usado, para melhorá-lo.</td>
+                <td>Google Analytics (por exemplo, cookies <code>_ga</code> e <code>_ga_*</code>).</td>
+                <td>Sim</td>
+              </tr>
+              <tr>
+                <td>Publicidade</td>
+                <td>Medir o resultado das campanhas e mostrar anúncios do JuriOne.</td>
+                <td>
+                  Google Ads e Google Tag Manager (por exemplo, cookies <code>_gcl_*</code> e <code>IDE</code>).
+                </td>
+                <td>Sim</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Se você recusar ou retirar a autorização, deixamos de carregar esses scripts e apagamos os cookies dessas
+          categorias que estejam no seu navegador. Os fornecedores citados podem tratar dados conforme as próprias
+          políticas de privacidade. Você também pode configurar o navegador para bloquear cookies, o que pode afetar o
+          funcionamento do site.
+        </p>
+      </section>
+
+      <section id="seguranca">
+        <h2>9. Segurança</h2>
+        <p>Adotamos medidas técnicas e administrativas para proteger os dados, entre elas:</p>
+        <ul>
+          <li>criptografia em trânsito (HTTPS/TLS);</li>
+          <li>criptografia de credenciais sensíveis, como chaves de API e tokens de integrações (AES-256);</li>
+          <li>autenticação com tokens em cookies HttpOnly, e armazenamento protegido de códigos e tokens de acesso;</li>
+          <li>controle de acesso por níveis de permissão e isolamento lógico entre Contratantes;</li>
+          <li>registros e trilhas de auditoria de acessos e de alterações relevantes;</li>
+          <li>limites de tentativas de acesso e monitoramento de erros e de segurança;</li>
+          <li>testes de segurança da aplicação.</li>
+        </ul>
+        <p>Nenhuma medida elimina totalmente o risco; por isso mantemos também procedimentos de resposta a incidentes (Seção 13).</p>
+      </section>
+
+      <section id="retencao">
+        <h2>10. Por quanto tempo guardamos os dados</h2>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Dados</th>
+                <th>Prazo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RETENTION.map((item) => (
+                <tr key={item.data}>
+                  <td>{item.data}</td>
+                  <td>{item.period}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Quando o prazo termina, os dados são eliminados de forma segura ou anonimizados, exceto se a lei exigir a guarda.
+        </p>
+      </section>
+
+      <section id="direitos">
+        <h2>11. Seus direitos</h2>
+        <p>Nos termos do art. 18 da LGPD, você pode pedir, a qualquer momento e sem custo:</p>
+        <ul>
+          <li>confirmação de que tratamos seus dados e acesso a eles;</li>
+          <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade;</li>
+          <li>portabilidade dos dados a outro fornecedor;</li>
+          <li>eliminação dos dados tratados com base no seu consentimento;</li>
+          <li>informação sobre as entidades com as quais compartilhamos os dados;</li>
+          <li>informação sobre a possibilidade de não fornecer consentimento e sobre as consequências da recusa;</li>
+          <li>revogação do consentimento, sem prejuízo do tratamento já realizado;</li>
+          <li>oposição a tratamento feito com base em legítimo interesse, e revisão de decisões tomadas unicamente de forma automatizada.</li>
+        </ul>
+        <p>
+          <strong>Como pedir:</strong> envie um e-mail para <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>, indicando
+          o direito que deseja exercer. Podemos pedir informações para confirmar a sua identidade. Respondemos
+          imediatamente à confirmação e ao acesso em formato simplificado e, se você pedir a declaração completa, em até 15
+          (quinze) dias. Se o dado estiver sob o controle de um escritório, encaminhamos o pedido a ele (Seção 2). Você
+          também pode reclamar à{" "}
+          <a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer">
+            Autoridade Nacional de Proteção de Dados (ANPD)
+          </a>
+          .
+        </p>
+      </section>
+
+      <section id="sensiveis-e-menores">
+        <h2>12. Dados sensíveis, crianças e adolescentes</h2>
+        <p>
+          O {COMPANY.product} é destinado a profissionais do direito e empresas, e não coleta dados de menores de 18 anos
+          para o próprio cadastro. No entanto, os processos e documentos que os Contratantes inserem podem conter dados
+          pessoais sensíveis (como saúde, origem racial ou étnica, convicção religiosa ou política) e dados de crianças e
+          adolescentes, por exemplo em causas de família. Esses dados são tratados somente como operadora, por instrução do
+          Contratante, que é o controlador e responde pela base legal desse tratamento. Se tomarmos conhecimento de coleta
+          indevida de dados de menores no cadastro, eliminaremos essas informações.
+        </p>
+      </section>
+
+      <section id="incidentes">
+        <h2>13. Incidentes de segurança</h2>
+        <p>
+          Se ocorrer um incidente que possa acarretar risco ou dano relevante aos titulares, tomaremos as medidas para
+          contê-lo e corrigi-lo e o documentaremos. Quando formos a controladora dos dados, comunicaremos a ANPD e os
+          titulares afetados no prazo do regulamento da ANPD (Resolução CD/ANPD nº 15/2024: 3 dias úteis a partir da ciência
+          de que o incidente afetou dados pessoais). Quando formos operadora, avisaremos o Contratante, que é o controlador,
+          conforme os Termos de Uso (Cláusula 13.8).
+        </p>
+      </section>
+
+      <section id="inteligencia-artificial">
+        <h2>14. Inteligência artificial e decisões automatizadas</h2>
+        <p>
+          A inteligência artificial da plataforma gera sugestões e rascunhos que o usuário deve revisar. Não tomamos
+          decisões que afetem seus direitos com base unicamente em tratamento automatizado. Você pode pedir a revisão de
+          qualquer decisão automatizada que o afete (LGPD, art. 20) pelo canal de privacidade. Não usamos o conteúdo dos
+          Contratantes para treinar modelos próprios.
+        </p>
+      </section>
+
+      <section id="alteracoes">
+        <h2>15. Alterações desta Política</h2>
+        <p>
+          Podemos atualizar esta Política. Alterações relevantes serão comunicadas por e-mail ou pela plataforma. A data da
+          última atualização está no início deste documento. Esta Política deve ser lida junto com os{" "}
+          <a href="/termos-uso">Termos de Uso</a> e com a página <a href="/lgpd">Conformidade com a LGPD</a>.
+        </p>
+      </section>
+
+      <section id="contato">
+        <h2>16. Contato</h2>
+        <ul>
+          <li>
+            <strong>E-mail:</strong> <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
+          </li>
+          <li>
+            <strong>Controladora:</strong> {COMPANY.brand}, CNPJ {COMPANY.cnpj}, {COMPANY.serviceAddress}.
           </li>
         </ul>
       </section>
@@ -266,4 +468,3 @@ const PrivacyPolicy = () => {
 };
 
 export default PrivacyPolicy;
-

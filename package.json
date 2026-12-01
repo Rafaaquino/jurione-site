@@ -10,6 +10,7 @@
     "postbuild": "node scripts/prerender.js",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "test": "node --test \"src/**/*.test.ts\"",
     "preview": "vite preview",
     "deploy": "node deploy.js"
   },

@@ -1,6 +1,7 @@
 import { Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { SITE_CONTACT } from "@/config/site";
+import { COMPANY, SITE_CONTACT } from "@/config/site";
+import { openCookiePreferences } from "@/lib/cookie-preferences";
 
 const footerLinks = {
   produto: [
@@ -130,9 +131,24 @@ export function Footer() {
                   )}
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={openCookiePreferences}
+                  className="text-background/60 hover:text-background transition-colors text-sm"
+                >
+                  Preferências de cookies
+                </button>
+              </li>
             </ul>
           </div>
         </div>
+
+        {/* Identificação do fornecedor (Decreto nº 7.962/2013, art. 2º) */}
+        <p className="text-background/60 text-xs mb-6 max-w-3xl">
+          {COMPANY.product} é um produto da {COMPANY.brand} ({COMPANY.legalName}, {COMPANY.legalForm}), CNPJ{" "}
+          {COMPANY.cnpj}, sede em {COMPANY.seat}. Atendimento: {COMPANY.serviceAddress}.
+        </p>
 
         {/* Bottom */}
         <div className="pt-8 border-t border-background/10 flex flex-col md:flex-row items-center justify-between gap-4">

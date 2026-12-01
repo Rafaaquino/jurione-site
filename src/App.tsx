@@ -9,6 +9,7 @@ import LGPD from "@/pages/LGPD";
 import Afiliado from "@/pages/Afiliado";
 import Campanha from "@/pages/Campanha";
 import Feedback from "@/pages/Feedback";
+import { CookieConsent } from "@/components/landing/CookieConsent";
 import "./App.css";
 
 const queryClient = new QueryClient({
@@ -35,6 +36,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Toaster />
+        <CookieConsent />
       </BrowserRouter>
     </QueryClientProvider>
   );

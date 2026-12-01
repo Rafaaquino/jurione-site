@@ -1,7 +1,7 @@
 # JuriOne Landing Page — Documentação de Funcionalidades
 
 > Documento de referência para LLMs. Descreve toda a estrutura, fluxos, conteúdo e comportamentos do site `jurione.com.br`.
-> **Atualizado em:** 2026-11-21 · **Versão:** 1.5
+> **Atualizado em:** 2026-11-22 · **Versão:** 1.6
 
 ---
 
@@ -58,7 +58,7 @@ src/
 │   ├── LGPD.tsx              # Página LGPD
 │   └── NotFound.tsx          # 404
 ├── components/
-│   ├── landing/              # 17 seções da landing page + LegalLayout
+│   ├── landing/              # 17 seções da landing page + LegalLayout + CookieConsent
 │   │   ├── Header.tsx
 │   │   ├── Hero.tsx
 │   │   ├── Stats.tsx
@@ -76,16 +76,23 @@ src/
 │   │   ├── Contact.tsx
 │   │   ├── CTA.tsx
 │   │   ├── Footer.tsx
+│   │   ├── CookieConsent.tsx     # NOVO — banner de consentimento de cookies (não renderiza no servidor)
 │   │   └── LegalLayout.tsx
 │   └── ui/                   # 48 componentes shadcn/ui
 ├── config/
-│   ├── site.ts               # Variáveis de contato lidas do .env
+│   ├── site.ts               # COMPANY (identificação da WA Coders) + SITE_CONTACT (contatos, com valor padrão para os canais legais)
+│   ├── legal.ts              # NOVO — LEGAL_VERSION/LEGAL_UPDATED, SUBPROCESSORS e RETENTION dos documentos legais (+ legal.test.ts)
 │   └── portal-cliente.content.ts  # NOVO — textos e dados do mock do Portal do Cliente (home + /campanha)
 ├── services/
 │   ├── api.ts                # enviarContato() → POST /api/contato · cadastroRapido()
-│   └── planos.ts             # fetchPlanosPublicos() → GET /api/planos/publicos
+│   └── planos.ts             # fetchPlanosPublicos() → GET /api/planos/public
 ├── hooks/
 │   └── use-planos.ts         # usePlanos() — TanStack Query para planos públicos da API
+├── lib/
+│   ├── consent.ts            # NOVO — lógica pura do consentimento de cookies (+ consent.test.ts)
+│   ├── cookie-preferences.ts # NOVO — evento que reabre o banner (link do rodapé)
+│   ├── google-tags.ts        # NOVO — carrega GA4/Ads/GTM só depois do consentimento
+│   └── utils.ts
 ├── models/                   # Interfaces de domínio
 └── types/                    # Tipos globais TypeScript
 ```
@@ -265,7 +272,7 @@ Seção voltada para **escritórios médios e grandes** que precisam de soluçã
 
 ### 5.13 Pricing *(era 5.11 — carregamento dinâmico via API)*
 
-Os planos **não são mais estáticos** — são carregados via `usePlanos()` → `GET /api/planos/publicos`. O componente renderiza **4 colunas** baseado nos planos ativos retornados pela API, ordenados pelo campo `ordem`.
+Os planos **não são mais estáticos** — são carregados via `usePlanos()` → `GET /api/planos/public`. O componente renderiza **4 colunas** baseado nos planos ativos retornados pela API, ordenados pelo campo `ordem`.
 
 **Estrutura de cada card de plano:**
 - Nome de exibição (`display_name`) e subtítulo
@@ -341,6 +348,8 @@ Formulário de contato com dois blocos:
   - LGPD → `/lgpd`
 - Placeholders para redes sociais (LinkedIn, Instagram)
 - Copyright com ano dinâmico
+- Identificação do fornecedor, em destaque (Decreto nº 7.962/2013, art. 2º): WA Coders, nome empresarial, CNPJ, sede e endereço de atendimento (`COMPANY`)
+- Botão "Preferências de cookies" na coluna Legal: reabre o banner de consentimento (`openCookiePreferences`)
 
 ---
 
@@ -553,18 +562,21 @@ export function usePlanos(): UseQueryResult<PlanoView[], Error>
 
 **Arquivo:** `src/config/site.ts`
 
-Exporta `SITE_CONTACT` com dados lidos das variáveis de ambiente:
+- `COMPANY`: identificação do fornecedor, usada no rodapé, nos Termos, na Política e na LGPD. Fonte: cadastro do CNPJ (consulta pública de 22/11/2026) e wacoders.com. Marca **WA Coders**; nome empresarial Rafael Elias Rodrigues de Aquino (empresário individual, nome fantasia Web Aquino); **CNPJ 30.387.751/0001-73**; sede cadastral em Embu das Artes/SP (CEP 06823-190; o cadastro não traz o logradouro); endereço de atendimento Av. Chucri Zaidan, 1550, São Paulo/SP; foro dos Termos: Comarca de Embu das Artes/SP.
+- `SITE_CONTACT`: contatos lidos das variáveis de ambiente. Os canais legais **têm valor padrão** `contact@wacoders.com` (privacidade, jurídico e encarregado), para os documentos legais nunca ficarem sem um canal concreto; a variável, se definida, prevalece.
 
 ```typescript
 SITE_CONTACT = {
-  contactEmail,   // VITE_CONTACT_EMAIL
-  privacyEmail,   // VITE_PRIVACY_EMAIL
-  legalEmail,     // VITE_LEGAL_EMAIL
-  dpoEmail,       // VITE_DPO_EMAIL
-  phone,          // VITE_CONTACT_PHONE
-  location,       // VITE_COMPANY_LOCATION
+  contactEmail,   // VITE_CONTACT_EMAIL (sem padrão)
+  privacyEmail,   // VITE_PRIVACY_EMAIL, padrão contact@wacoders.com
+  legalEmail,     // VITE_LEGAL_EMAIL,   padrão contact@wacoders.com
+  dpoEmail,       // VITE_DPO_EMAIL,     padrão contact@wacoders.com
+  phone,          // VITE_CONTACT_PHONE (sem padrão)
+  location,       // VITE_COMPANY_LOCATION (sem padrão)
 }
 ```
+
+**Arquivo:** `src/config/legal.ts` — fonte única dos documentos legais (ver seção 14.1).
 
 ---
 
@@ -575,10 +587,10 @@ SITE_CONTACT = {
 | `VITE_API_URL` | URL base da API (usada em `enviarContato`, `cadastroRapido` e `fetchPlanosPublicos`) |
 | `VITE_APP_URL` | URL da aplicação (`https://jurione.app.br`) — usada no `Pricing.tsx` (home) para redirects de signup |
 | `VITE_API_SITE` | URL da aplicação usada especificamente na página `/campanha` para o redirect pós-cadastro |
-| `VITE_CONTACT_EMAIL` | E-mail de contato exibido no site |
-| `VITE_PRIVACY_EMAIL` | E-mail para solicitações de privacidade |
-| `VITE_LEGAL_EMAIL` | E-mail jurídico |
-| `VITE_DPO_EMAIL` | E-mail do DPO (LGPD) |
+| `VITE_CONTACT_EMAIL` | E-mail de contato exibido no rodapé (opcional) |
+| `VITE_PRIVACY_EMAIL` | E-mail de privacidade (opcional; padrão `contact@wacoders.com`) |
+| `VITE_LEGAL_EMAIL` | E-mail jurídico (opcional; padrão `contact@wacoders.com`) |
+| `VITE_DPO_EMAIL` | E-mail do encarregado/DPO (opcional; padrão `contact@wacoders.com`) |
 | `VITE_CONTACT_PHONE` | Telefone de contato |
 | `VITE_COMPANY_LOCATION` | Endereço da empresa |
 
@@ -590,7 +602,9 @@ SITE_CONTACT = {
 |------|---------|
 | Google Analytics 4 | ID: `G-YLZS2EYW0W` |
 | Google Tag Manager | Integrado — tracking de afiliados e eventos de campanha (`trial_signup`, `signup_modal_open`, `signup_error`, `faq_click`) |
-| Ambientes | Google Ads, GA4 e GTM (incluindo o `noscript`) só existem no HTML do build de produção. Em `npm run dev` e `npm run build:dev` o plugin `stripGoogleTags` (`vite.config.ts`) remove os trechos entre `google-tags:start` e `google-tags:end` do `index.html` |
+| Carregamento | **Google Ads, GA4 e GTM não estão mais no `index.html`** (nem o `noscript` do GTM, que carregaria o Google para quem está sem JavaScript e não pode consentir). `src/lib/google-tags.ts` os injeta somente depois do consentimento do visitante e somente no build de produção (`import.meta.env.MODE === "production"`); em `npm run dev` e `build:dev` nada é carregado. O plugin `stripGoogleTags` foi removido do `vite.config.ts` |
+| Consent Mode v2 | Ao carregar, `google-tags.ts` envia `consent default` com o estado escolhido (`analytics_storage`; `ad_storage`, `ad_user_data` e `ad_personalization`) antes de qualquer `config`. Revogar a escolha envia `consent update` e apaga os cookies `_ga*`/`_gid`/`_gat*` (estatística) e `_gcl_*`/`IDE`/`test_cookie` (publicidade) em todos os domínios candidatos |
+| Eventos | `Afiliado.tsx` e `Campanha.tsx` continuam empilhando eventos no `dataLayer`; sem consentimento o GTM não existe na página, e o código de afiliado segue na URL do redirect |
 | Structured Data | JSON-LD: `Organization`, `SoftwareApplication`, `FAQPage` |
 | Sitemap | `public/sitemap.xml` |
 | robots.txt | Configurado na raiz |
@@ -635,18 +649,36 @@ SITE_CONTACT = {
 | CI/CD | GitHub Actions — push para `main`/`master` |
 | Deploy manual | `npm run deploy` → executa `deploy.js` |
 | Build produção | `npm run build` → Vite + prerender SSR |
+| Testes | `npm test` → executor nativo do Node (`node --test "src/**/*.test.ts"`), sem biblioteca extra: consentimento de cookies, versão/data legal, lista de terceiros e prazos |
+| Observação | A pré-renderização de `/` e `/campanha` avisa "No QueryClient set" e cai em shell vazio (o `react-query` não tem provider no render de servidor); as três páginas legais pré-renderizam normalmente |
 
 ---
 
 ## 14. Páginas Legais
 
-Todas renderizadas via `LegalLayout.tsx` (wrapper com navegação e rodapé simples):
+Todas renderizadas via `LegalLayout.tsx`. A data "Última atualização" de todas vem de `LEGAL_UPDATED`, derivada de `LEGAL_VERSION` (hoje `2026-11-22`); a identificação do fornecedor vem de `COMPANY`; o canal de privacidade e do encarregado, de `SITE_CONTACT`.
 
 | Página | Rota | Conteúdo |
 |--------|------|---------|
-| Política de Privacidade | `/politica-privacidade` | Coleta de dados, cookies, direitos do titular |
-| Termos de Uso | `/termos-uso` | Condições de uso do serviço, SLA, responsabilidades |
-| LGPD | `/lgpd` | Base legal, DPO, exercício de direitos, prazos |
+| Termos de Uso | `/termos-uso` | 22 cláusulas (âncoras `#secao-N`): identificação da WA Coders e aceite, definições, planos (4) e limites, pagamento e inadimplência, licença, uso aceitável, responsabilidades, IA e chave própria, integrações (Google Calendar, Escavador), Portal do Cliente Final, **adendo de tratamento de dados** (Cláusula 13: papéis controlador/operador, suboperadores, incidentes, gravação de sessão, término), confidencialidade, disponibilidade, limitação de responsabilidade, suspensão, foro |
+| Política de Privacidade | `/politica-privacidade` | 16 seções: controlador e encarregado, papéis, dados, bases legais por finalidade, tabela de suboperadores, transferência internacional, **gravação de sessão (LogRocket e Sentry)**, cookies, segurança, retenção, direitos, dados sensíveis e menores, incidentes, IA |
+| LGPD | `/lgpd` | Resumo de conformidade que remete à Política: papéis, bases legais, direitos do art. 18, prazos (art. 19), incidentes (3 dias úteis, Res. CD/ANPD nº 15/2024), encarregado, ANPD |
+
+### 14.1 Fonte única e versão
+
+- `src/config/legal.ts` exporta `LEGAL_VERSION`, `LEGAL_UPDATED`, `SUBPROCESSORS` (terceiros que recebem dados, exibidos na Política) e `RETENTION` (prazos, exibidos na Política).
+- **Regra:** mudou o conteúdo dos documentos legais, mude `LEGAL_VERSION` **e** `TERMS_OF_USE_VERSION` em `backend/src/config/legal.js` no mesmo commit. O backend grava a versão aceita no cadastro; se ficar para trás, a prova de aceite aponta para um texto que não é o publicado (foi o que aconteceu entre 10/09 e 22/11/2026).
+- Integração nova que envia dado a terceiro entra em `SUBPROCESSORS` como parte de entregá-la. `legal.test.ts` falha se LogRocket, Sentry, Escavador, OpenAI, Anthropic, Google, Stripe ou Resend saírem da lista.
+- Os prazos de retenção do portal (1 dia, 90 dias, 365 dias) espelham os valores padrão de `PORTAL_RETENCAO_*` no backend; `legal.test.ts` confere os números.
+
+### 14.2 Banner de consentimento de cookies
+
+- `CookieConsent.tsx`, montado em `App.tsx`. Só renderiza depois de montar no navegador (a pré-renderização não o inclui).
+- Sem escolha prévia, mostra o banner e **não carrega nenhum script de estatística ou publicidade**. Botões "Recusar não essenciais" e "Aceitar todos" com o mesmo peso visual, e "Personalizar" (estatística e publicidade, cada uma com seu interruptor; necessários sempre ativos).
+- A escolha fica no `localStorage` (`jurione_cookie_consent`: versão, estatística, publicidade, data) e vale **12 meses**; depois, ou com versão diferente, o banner volta. `localStorage` indisponível não quebra: a escolha vale só na visita.
+- O link "Preferências de cookies" no rodapé (`openCookiePreferences`, evento `jurione:open-cookie-preferences`) reabre o painel com a escolha atual.
+- Lógica pura e testada em `src/lib/consent.ts` (`parseConsent`, `saveConsent`, `toGoogleConsent`, `cookiesToDelete`, `cookieDomainCandidates`); o carregamento dos scripts em `src/lib/google-tags.ts` (seção 11).
+- **Pendente fora do código:** se o container do GTM tiver tags de terceiros além do Google, elas precisam de configuração de consentimento no próprio GTM.
 
 ---
 
