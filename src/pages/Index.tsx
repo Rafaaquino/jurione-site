@@ -7,6 +7,7 @@ import { ProductDemo } from "@/components/landing/ProductDemo";
 import { ImportAutomation } from "@/components/landing/ImportAutomation";
 import { AIHighlight } from "@/components/landing/AIHighlight";
 import { ClientPortal } from "@/components/landing/ClientPortal";
+import { LawyerApp } from "@/components/landing/LawyerApp";
 import { Benefits } from "@/components/landing/Benefits";
 import { Customization } from "@/components/landing/Customization";
 import { Testimonials } from "@/components/landing/Testimonials";
@@ -29,6 +30,7 @@ const Index = () => {
         <ProductDemo />
         <AIHighlight />
         <ClientPortal />
+        <LawyerApp />
         <Benefits />
         <Customization />
         <Testimonials />

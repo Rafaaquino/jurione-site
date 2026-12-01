@@ -1,7 +1,7 @@
 # JuriOne Landing Page — Documentação de Funcionalidades
 
 > Documento de referência para LLMs. Descreve toda a estrutura, fluxos, conteúdo e comportamentos do site `jurione.com.br`.
-> **Atualizado em:** 2026-11-22 · **Versão:** 1.6
+> **Atualizado em:** 2026-11-30 · **Versão:** 1.7
 
 ---
 
@@ -50,7 +50,7 @@ Site de marketing/landing page do **JuriOne** (`jurione.com.br`). É um site est
 ```
 src/
 ├── pages/
-│   ├── Index.tsx             # Página principal (composição das 17 seções, Header e Footer incluídos)
+│   ├── Index.tsx             # Página principal (composição das 18 seções, Header e Footer incluídos)
 │   ├── Campanha.tsx          # Landing page de campanha (standalone, sem Header/Footer da home)
 │   ├── Afiliado.tsx          # Fluxo de rastreamento de afiliados
 │   ├── PrivacyPolicy.tsx     # Política de privacidade
@@ -58,7 +58,7 @@ src/
 │   ├── LGPD.tsx              # Página LGPD
 │   └── NotFound.tsx          # 404
 ├── components/
-│   ├── landing/              # 17 seções da landing page + LegalLayout + CookieConsent
+│   ├── landing/              # 18 seções da landing page + LegalLayout + CookieConsent
 │   │   ├── Header.tsx
 │   │   ├── Hero.tsx
 │   │   ├── Stats.tsx
@@ -68,6 +68,8 @@ src/
 │   │   ├── ProductDemo.tsx
 │   │   ├── AIHighlight.tsx
 │   │   ├── ClientPortal.tsx      # NOVA — Portal do Cliente (home)
+│   │   ├── LawyerApp.tsx         # NOVO — App do Advogado (home), com o selo "Em breve"
+│   │   ├── LawyerAppMock.tsx     # NOVO — celular ilustrativo usado por LawyerApp
 │   │   ├── Benefits.tsx
 │   │   ├── Customization.tsx
 │   │   ├── Testimonials.tsx
@@ -82,7 +84,8 @@ src/
 ├── config/
 │   ├── site.ts               # COMPANY (identificação da WA Coders) + SITE_CONTACT (contatos, com valor padrão para os canais legais)
 │   ├── legal.ts              # NOVO — LEGAL_VERSION/LEGAL_UPDATED, SUBPROCESSORS e RETENTION dos documentos legais (+ legal.test.ts)
-│   └── portal-cliente.content.ts  # NOVO — textos e dados do mock do Portal do Cliente (home + /campanha)
+│   ├── portal-cliente.content.ts  # NOVO — textos e dados do mock do Portal do Cliente (home + /campanha)
+│   └── app-advogado.content.ts  # NOVO — textos e dados do mock do App do Advogado (home)
 ├── services/
 │   ├── api.ts                # enviarContato() → POST /api/contato · cadastroRapido()
 │   └── planos.ts             # fetchPlanosPublicos() → GET /api/planos/public
@@ -101,7 +104,7 @@ src/
 
 ## 5. Seções da Landing Page (Ordem de Renderização)
 
-> A home renderiza **17 seções** (Header e Footer incluídos). `ImportAutomation` fica entre `Features` e `Apps`; `ClientPortal` (novo) fica entre `AIHighlight` e `Benefits`.
+> A home renderiza **18 seções** (Header e Footer incluídos). `ImportAutomation` fica entre `Features` e `Apps`; `ClientPortal` e `LawyerApp` (nova) ficam, nesta ordem, entre `AIHighlight` e `Benefits`.
 
 ### 5.1 Header
 
@@ -208,7 +211,7 @@ Seção de destaque das capacidades de IA com:
 
 ### 5.9 ClientPortal *(novo)*
 
-Seção `#portal-cliente` entre `AIHighlight` e `Benefits` (fundo `bg-secondary/30`), apresentando o **Portal do Cliente Final**: o escritório libera processos e o cliente acompanha, só para leitura, quando quiser. Componente `src/components/landing/ClientPortal.tsx`; textos e dados do mock em `src/config/portal-cliente.content.ts` (compartilhados com `/campanha`, ver 6.4). Layout em duas colunas (no mobile o texto vem antes do mock).
+Seção `#portal-cliente` entre `AIHighlight` e `LawyerApp` (fundo `bg-secondary/30`), apresentando o **Portal do Cliente Final**: o escritório libera processos e o cliente acompanha, só para leitura, quando quiser. Componente `src/components/landing/ClientPortal.tsx`; textos e dados do mock em `src/config/portal-cliente.content.ts` (compartilhados com `/campanha`, ver 6.4). Layout em duas colunas (no mobile o texto vem antes do mock).
 
 - **Cabeçalho:** eyebrow "Portal do Cliente", título "Seu cliente acompanha o processo *quando quiser*" e parágrafo de apoio.
 - **4 benefícios** (ícones Lucide, animação Framer Motion):
@@ -227,7 +230,29 @@ Seção `#portal-cliente` entre `AIHighlight` e `Benefits` (fundo `bg-secondary/
 
 ---
 
-### 5.10 Benefits *(era 5.8)*
+### 5.10 LawyerApp *(novo)*
+
+Seção `#app-advogado` entre `ClientPortal` e `Benefits` (fundo em degradê suave), apresentando o **app do advogado** (`mobile/apps/escritorio`) com o selo **"Em breve"**. Componentes `src/components/landing/LawyerApp.tsx` e `LawyerAppMock.tsx`; textos e dados do mock em `src/config/app-advogado.content.ts`. No desktop, texto à esquerda e celular à direita; no celular, o texto vem antes. Só na home: `/campanha` não tem esta seção.
+
+- **Cabeçalho:** eyebrow "App do Advogado" com o selo "Em breve", título "Prazos e publicações *no seu bolso*" e parágrafo de apoio (entrada com o mesmo e-mail e senha do navegador).
+- **4 benefícios** (ícones Lucide, animação Framer Motion):
+
+| Benefício | O que afirma |
+|-----------|--------------|
+| Seu dia na primeira tela | Os prazos do próprio advogado vencidos, de hoje e de amanhã, com a agenda do dia do escritório |
+| Publicações para ler onde estiver | Publicações próprias ou do escritório; marcar como lida e abrir o processo |
+| Cliente e processo em poucos toques | Processo por número, cliente, vara ou comarca; ligar ou abrir o WhatsApp do cliente |
+| Horas registradas quando acontecem | Cronômetro no processo, que segue contando com o app fechado; lançamento enviado como rascunho |
+
+- **3 chips:** Bloqueio por biometria opcional · Avisos sem dados do processo · Não guarda processos no celular.
+- **Mock (decorativo, `aria-hidden`, dados fictícios):** um aviso com o mesmo título e corpo do push real ("Um prazo vence hoje" / "Toque para abrir o aplicativo.") e a tela Hoje. Legenda "Exemplo ilustrativo com dados fictícios."
+- **CTA:** "Começar Trial Grátis" → `redirectToTrial()`, seguido de "O aplicativo ainda não está nas lojas. Enquanto isso, o JuriOne funciona no seu navegador."
+- **Enquanto o app não estiver nas lojas:** manter o "Em breve"; sem selo de App Store ou Google Play, sem "baixe agora" e sem prometer plataforma, data ou plano. O app não entra no JSON-LD.
+- **Para o texto valer no lançamento:** prazos e cronômetro só aparecem no app com as flags `APP_PRAZOS` e `APP_TIMESHEET` ligadas para o escritório; o push remoto ainda não foi testado (`mobile/docs/FUNCIONALIDADES_MOBILE_ESCRITORIO.md`). Ao lançar, trocar o selo e a frase de disponibilidade e incluir os links das lojas.
+
+---
+
+### 5.11 Benefits *(era 5.8)*
 
 Seção de benefícios com dois blocos:
 
@@ -248,7 +273,7 @@ Seção de benefícios com dois blocos:
 
 ---
 
-### 5.11 Customization *(era 5.9)*
+### 5.12 Customization *(era 5.9)*
 
 Seção voltada para **escritórios médios e grandes** que precisam de solução white-label ou exclusiva:
 
@@ -258,7 +283,7 @@ Seção voltada para **escritórios médios e grandes** que precisam de soluçã
 
 ---
 
-### 5.12 Testimonials *(era 5.10)*
+### 5.13 Testimonials *(era 5.10)*
 
 **3 depoimentos** de advogados fictícios com 5 estrelas:
 
@@ -270,7 +295,7 @@ Seção voltada para **escritórios médios e grandes** que precisam de soluçã
 
 ---
 
-### 5.13 Pricing *(era 5.11 — carregamento dinâmico via API)*
+### 5.14 Pricing *(era 5.11 — carregamento dinâmico via API)*
 
 Os planos **não são mais estáticos** — são carregados via `usePlanos()` → `GET /api/planos/public`. O componente renderiza **4 colunas** baseado nos planos ativos retornados pela API, ordenados pelo campo `ordem`.
 
@@ -290,7 +315,7 @@ Os planos **não são mais estáticos** — são carregados via `usePlanos()` �
 
 ---
 
-### 5.14 FAQ *(era 5.12)*
+### 5.15 FAQ *(era 5.12)*
 
 **8 perguntas frequentes** em componente Accordion (Radix UI):
 
@@ -305,7 +330,7 @@ Os planos **não são mais estáticos** — são carregados via `usePlanos()` �
 
 ---
 
-### 5.15 Contact *(era 5.13)*
+### 5.16 Contact *(era 5.13)*
 
 Formulário de contato com dois blocos:
 
@@ -329,7 +354,7 @@ Formulário de contato com dois blocos:
 
 ---
 
-### 5.16 CTA *(era 5.14)*
+### 5.17 CTA *(era 5.14)*
 
 - Seção de chamada para ação de encerramento
 - Botão primário: "Começar Trial" → `jurione.app.br/register`
@@ -338,7 +363,7 @@ Formulário de contato com dois blocos:
 
 ---
 
-### 5.17 Footer *(era 5.15)*
+### 5.18 Footer *(era 5.15)*
 
 - Logo e tagline do JuriOne
 - Informações de contato (e-mail, telefone, localização — via `SITE_CONTACT`)
@@ -650,7 +675,7 @@ SITE_CONTACT = {
 | Deploy manual | `npm run deploy` → executa `deploy.js` |
 | Build produção | `npm run build` → Vite + prerender SSR |
 | Testes | `npm test` → executor nativo do Node (`node --test "src/**/*.test.ts"`), sem biblioteca extra: consentimento de cookies, versão/data legal, lista de terceiros e prazos |
-| Observação | A pré-renderização de `/` e `/campanha` avisa "No QueryClient set" e cai em shell vazio (o `react-query` não tem provider no render de servidor); as três páginas legais pré-renderizam normalmente |
+| Observação | A pré-renderização de `/` e `/campanha` avisa "No QueryClient set" e cai em shell vazio (o `react-query` não tem provider no render de servidor); as três páginas legais pré-renderizam normalmente. Em 30/11/2026, uma checagem mostrou que a home renderiza inteira no servidor quando envolvida em `QueryClientProvider`; o `entry-server.tsx` não foi alterado |
 
 ---
 
@@ -709,6 +734,7 @@ Todas renderizadas via `LegalLayout.tsx`. A data "Última atualização" de toda
 | Hero CTA primário | `jurione.app.br/register` |
 | Cards de Pricing | `{systemUrl}/auth/signup?plan=PLANO&source=landing_pricing&utm_source=landing_pricing&utm_campaign=paid_plan_pricing[&ref=CODE]` (nova aba) |
 | Seção Portal do Cliente — "Começar Trial Grátis" *(novo)* | `redirectToTrial()` (mesmo destino do Header/Hero) |
+| Seção App do Advogado — "Começar Trial Grátis" *(novo)* | `redirectToTrial()` (mesmo destino do Header/Hero) |
 | Seção CTA final | `jurione.app.br/register` |
 | Sistema de Afiliados | `jurione.app.br/register?ref=CODE` |
 | Header "Entrar" | `jurione.app.br` (login existente) |
