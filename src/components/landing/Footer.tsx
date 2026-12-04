@@ -146,8 +146,8 @@ export function Footer() {
 
         {/* Identificação do fornecedor (Decreto nº 7.962/2013, art. 2º) */}
         <p className="text-background/60 text-xs mb-6 max-w-3xl">
-          {COMPANY.product} é um produto da {COMPANY.brand} ({COMPANY.legalName}, {COMPANY.legalForm}), CNPJ{" "}
-          {COMPANY.cnpj}, sede em {COMPANY.seat}. Atendimento: {COMPANY.serviceAddress}.
+          {COMPANY.product} é um produto da {COMPANY.brand}, CNPJ {COMPANY.cnpj}
+          , {COMPANY.serviceAddress}.
         </p>
 
         {/* Bottom */}
