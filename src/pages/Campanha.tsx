@@ -1,6 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { cadastroRapido } from "@/services/api";
+import {
+  OBJETIVO_OUTROS,
+  PERGUNTAS_DE_QUALIFICACAO,
+  QUALIFICACAO_VAZIA,
+  TAMANHO_MAXIMO_DO_OUTRO,
+  qualificacaoCompleta,
+  type Qualificacao,
+} from "@/config/qualificacao";
 import {
   usePlanos,
   type FeatureStatus as CampFeatureStatus,
@@ -66,6 +74,88 @@ const GT: React.CSSProperties = {
   backgroundClip: "text",
 };
 
+/** As três perguntas de clique: radios nativos (teclado e leitor de tela) com aparência de botão. */
+function PerguntasDoCadastro({
+  valor,
+  onChange,
+  estiloDoInput,
+}: {
+  valor: Qualificacao;
+  onChange: (novo: Qualificacao) => void;
+  estiloDoInput: React.CSSProperties;
+}) {
+  return (
+    <>
+      <style>{`.camp-opcao:focus-within{outline:2px solid #A5B4FC;outline-offset:2px}`}</style>
+      {PERGUNTAS_DE_QUALIFICACAO.map(({ campo, titulo, opcoes }) => (
+        <fieldset
+          key={campo}
+          style={{ border: "none", padding: 0, margin: "0 0 20px" }}
+        >
+          <legend
+            style={{
+              fontSize: "14px",
+              fontWeight: 600,
+              color: "#E2E8F0",
+              marginBottom: "10px",
+            }}
+          >
+            {titulo}
+          </legend>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            {opcoes.map((opcao) => {
+              const marcada = valor[campo] === opcao.valor;
+              return (
+                <label
+                  key={opcao.valor}
+                  className="camp-opcao"
+                  style={{
+                    position: "relative",
+                    padding: "10px 14px",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    borderRadius: "10px",
+                    cursor: "pointer",
+                    color: marcada ? "#fff" : "#CBD5E1",
+                    background: marcada ? "#4F46E5" : "rgba(15,23,42,.95)",
+                    border: `1px solid ${marcada ? "#818CF8" : "rgba(99,102,241,.25)"}`,
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name={campo}
+                    value={opcao.valor}
+                    checked={marcada}
+                    onChange={() => onChange({ ...valor, [campo]: opcao.valor })}
+                    style={{
+                      position: "absolute",
+                      opacity: 0,
+                      width: "1px",
+                      height: "1px",
+                    }}
+                  />
+                  {opcao.rotulo}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      {valor.objetivo === OBJETIVO_OUTROS && (
+        <input
+          style={estiloDoInput}
+          type="text"
+          aria-label="Conte em poucas palavras o que quer resolver"
+          placeholder="Conte em poucas palavras *"
+          maxLength={TAMANHO_MAXIMO_DO_OUTRO}
+          value={valor.objetivoOutro}
+          onChange={(e) => onChange({ ...valor, objetivoOutro: e.target.value })}
+        />
+      )}
+    </>
+  );
+}
+
 // ─── Modal ───────────────────────────────────────────────────────────────────
 
 function CadastroModal({
@@ -85,6 +175,7 @@ function CadastroModal({
   );
   const [errorMsg, setErrorMsg] = useState("");
   const [countdown, setCountdown] = useState(3);
+  const [urlDoCodigo, setUrlDoCodigo] = useState("");
   const [vals, setVals] = useState({
     nomeEscritorio: "",
     nomeCompleto: "",
@@ -94,6 +185,15 @@ function CadastroModal({
     aceiteTermos: false,
   });
   const [errs, setErrs] = useState<Record<string, string>>({});
+  const [passo, setPasso] = useState<1 | 2>(1);
+  const [qualificacao, setQualificacao] =
+    useState<Qualificacao>(QUALIFICACAO_VAZIA);
+  const tituloDoPasso2 = useRef<HTMLHeadingElement>(null);
+
+  // O leitor de tela e o teclado seguem para o conteúdo novo
+  useEffect(() => {
+    if (passo === 2) tituloDoPasso2.current?.focus();
+  }, [passo]);
 
   useEffect(() => {
     if (state !== "success") return;
@@ -102,10 +202,14 @@ function CadastroModal({
     const iv = setInterval(() => {
       c--;
       setCountdown(c);
-      if (c <= 0) clearInterval(iv);
+      if (c <= 0) {
+        clearInterval(iv);
+        // Não depende do GTM: com bloqueador de anúncio o callback dele nunca roda
+        window.location.href = urlDoCodigo;
+      }
     }, 1000);
     return () => clearInterval(iv);
-  }, [state]);
+  }, [state, urlDoCodigo]);
 
   const reset = () => {
     setVals({
@@ -117,6 +221,8 @@ function CadastroModal({
       aceiteTermos: false,
     });
     setErrs({});
+    setPasso(1);
+    setQualificacao(QUALIFICACAO_VAZIA);
     setErrorMsg("");
     setState("idle");
     setShowPass(false);
@@ -147,18 +253,23 @@ function CadastroModal({
     return e;
   };
 
-  const handleSubmit = async () => {
+  const handleContinuar = () => {
     const e = validate();
-    if (Object.keys(e).length) {
-      setErrs(e);
-      return;
-    }
-    setErrs({});
+    setErrs(e);
+    if (Object.keys(e).length) return;
+    setErrorMsg("");
+    setState("idle");
+    setPasso(2);
+    gtmPush({ event: "signup_step_2", plan_name: plan, source: "campanha" });
+  };
+
+  const handleSubmit = async () => {
+    if (!qualificacaoCompleta(qualificacao)) return;
     setErrorMsg("");
     setState("loading");
     const emailTrimmed = vals.email.trim().toLowerCase();
     try {
-      await cadastroRapido({
+      const { data } = await cadastroRapido({
         nomeEscritorio: vals.nomeEscritorio.trim(),
         nomeCompleto: vals.nomeCompleto.trim(),
         email: emailTrimmed,
@@ -166,23 +277,23 @@ function CadastroModal({
         senha: vals.senha,
         source: "campanha",
         aceiteTermos: vals.aceiteTermos,
+        ...qualificacao,
       });
-      const redirectUrl = `${APP_URL}/auth/login?email=${encodeURIComponent(emailTrimmed)}&source=campanha`;
-      gtmPush(
-        {
-          event: "trial_signup",
-          plan_name: plan,
-          source: "campanha",
-          office_name: vals.nomeEscritorio.trim(),
-        },
-        () => {
-          window.location.href = redirectUrl;
-        },
+      setUrlDoCodigo(
+        `${APP_URL}/auth/confirmar-email?cadastro=${encodeURIComponent(data?.cadastroId ?? "")}`,
       );
+      gtmPush({
+        event: "trial_signup",
+        plan_name: plan,
+        source: "campanha",
+        office_name: vals.nomeEscritorio.trim(),
+      });
       setState("success");
     } catch (err: any) {
       gtmPush({ event: "signup_error", error_msg: err?.message });
       setErrorMsg(err?.message || "Erro ao criar conta. Tente novamente.");
+      // O que o servidor recusa está quase sempre no passo 1 (e-mail em uso, telefone, nome)
+      if (err?.status === 400 || err?.status === 409) setPasso(1);
       setState("error");
     }
   };
@@ -211,8 +322,10 @@ function CadastroModal({
         background: "rgba(0,0,0,.75)",
         zIndex: 200,
         display: "flex",
-        alignItems: "center",
+        // Em tela baixa o modal rola; com folga, o `margin: auto` do cartão o centraliza
+        alignItems: "flex-start",
         justifyContent: "center",
+        overflowY: "auto",
         padding: "20px",
         backdropFilter: "blur(10px)",
       }}
@@ -228,6 +341,7 @@ function CadastroModal({
           padding: isMobile ? "24px 20px" : "44px",
           width: "100%",
           maxWidth: "480px",
+          margin: "auto",
           position: "relative",
           boxShadow: "0 0 80px rgba(99,102,241,.2)",
         }}
@@ -272,7 +386,10 @@ function CadastroModal({
               ✓ 14 dias grátis · Sem cartão
             </div>
             <h2
+              ref={tituloDoPasso2}
+              tabIndex={-1}
               style={{
+                outline: "none",
                 fontSize: "26px",
                 fontWeight: 800,
                 marginBottom: "6px",
@@ -280,7 +397,7 @@ function CadastroModal({
                 color: "#F1F5F9",
               }}
             >
-              Criar sua conta agora
+              {passo === 1 ? "Criar sua conta agora" : "Só mais 3 cliques"}
             </h2>
             <p
               style={{
@@ -290,7 +407,10 @@ function CadastroModal({
                 lineHeight: 1.6,
               }}
             >
-              Preencha em 30 segundos e comece a usar hoje.
+              Passo {passo} de 2.{" "}
+              {passo === 1
+                ? "Preencha em menos de 1 minuto e comece a usar hoje."
+                : "Assim entendemos melhor o seu escritório."}
             </p>
             <div
               style={{
@@ -324,7 +444,15 @@ function CadastroModal({
               </div>
             )}
 
-            <div>
+            {passo === 2 && (
+              <PerguntasDoCadastro
+                valor={qualificacao}
+                onChange={setQualificacao}
+                estiloDoInput={inp(false)}
+              />
+            )}
+
+            <div style={{ display: passo === 1 ? "block" : "none" }}>
               <label
                 style={{
                   display: "block",
@@ -569,9 +697,35 @@ function CadastroModal({
                 </p>
               )}
 
+            </div>
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              {passo === 2 && (
+                <button
+                  type="button"
+                  onClick={() => setPasso(1)}
+                  disabled={state === "loading"}
+                  style={{
+                    padding: "15px 18px",
+                    fontSize: "15px",
+                    fontWeight: 600,
+                    background: "transparent",
+                    color: "#A5B4FC",
+                    border: "1px solid rgba(99,102,241,.3)",
+                    borderRadius: "12px",
+                    cursor: "pointer",
+                    fontFamily: "'Inter', sans-serif",
+                  }}
+                >
+                  Voltar
+                </button>
+              )}
               <button
-                onClick={handleSubmit}
-                disabled={state === "loading"}
+                onClick={passo === 1 ? handleContinuar : handleSubmit}
+                disabled={
+                  state === "loading" ||
+                  (passo === 2 && !qualificacaoCompleta(qualificacao))
+                }
                 style={{
                   width: "100%",
                   padding: "15px",
@@ -588,7 +742,11 @@ function CadastroModal({
                   gap: "8px",
                   boxShadow: "0 0 28px rgba(99,102,241,.3)",
                   fontFamily: "'Inter', sans-serif",
-                  opacity: state === "loading" ? 0.6 : 1,
+                  opacity:
+                    state === "loading" ||
+                    (passo === 2 && !qualificacaoCompleta(qualificacao))
+                      ? 0.6
+                      : 1,
                 }}
               >
                 {state === "loading" ? (
@@ -596,6 +754,8 @@ function CadastroModal({
                     <Loader2 size={20} className="animate-spin" />
                     Criando conta...
                   </>
+                ) : passo === 1 ? (
+                  "Continuar →"
                 ) : (
                   "Criar Conta Gratuita →"
                 )}
@@ -604,7 +764,7 @@ function CadastroModal({
           </>
         ) : (
           <div style={{ textAlign: "center", padding: "20px 0" }}>
-            <div style={{ fontSize: "60px", marginBottom: "18px" }}>🎉</div>
+            <div style={{ fontSize: "60px", marginBottom: "18px" }}>✉️</div>
             <h3
               style={{
                 fontSize: "24px",
@@ -613,15 +773,30 @@ function CadastroModal({
                 color: "#F1F5F9",
               }}
             >
-              Conta criada com sucesso!
+              Falta só confirmar seu e-mail
             </h3>
             <p style={{ fontSize: "14px", color: "#94A3B8", lineHeight: 1.7 }}>
-              Seus 14 dias de trial começam agora.
+              Enviamos um código de 6 dígitos para{" "}
+              <strong style={{ color: "#F1F5F9", wordBreak: "break-all" }}>
+                {vals.email.trim().toLowerCase()}
+              </strong>
+              . Seus 14 dias de trial começam quando você digitar o código.
               <br />
               Redirecionando em{" "}
               <strong style={{ color: "#A5B4FC" }}>{countdown}</strong> segundo
               {countdown !== 1 ? "s" : ""}...
             </p>
+            <a
+              href={urlDoCodigo}
+              style={{
+                display: "inline-block",
+                marginTop: "16px",
+                fontSize: "14px",
+                color: "#A5B4FC",
+              }}
+            >
+              Digitar o código agora
+            </a>
           </div>
         )}
       </div>
@@ -2632,7 +2807,7 @@ export default function Campanha() {
               {
                 n: "1",
                 title: "Crie sua conta grátis",
-                desc: "Cadastro em 4 campos — nome do escritório, seu nome, e-mail e senha. Sem CNPJ obrigatório, sem formulário longo. Em 2 minutos você já está dentro.",
+                desc: "Nome do escritório, seu nome, e-mail, senha e três perguntas de um clique. Sem CNPJ obrigatório, sem formulário longo. Confirme o código que enviamos ao seu e-mail e você já está dentro.",
               },
               {
                 n: "2",

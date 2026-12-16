@@ -5,7 +5,7 @@
  * commit. O backend grava a versão aceita no cadastro (`termos_versao`, `aceite_termos_versao`); se as duas divergirem,
  * a prova de aceite aponta para um texto que não é o publicado.
  */
-export const LEGAL_VERSION = "2026-11-22";
+export const LEGAL_VERSION = "2026-12-15";
 
 const MONTHS = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",

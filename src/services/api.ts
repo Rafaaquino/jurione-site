@@ -34,6 +34,16 @@ export interface CadastroRapidoData {
   senha: string;
   source?: string;
   aceiteTermos: boolean;
+  tamanhoEquipe: string;
+  volumeProcessos: string;
+  objetivo: string;
+  objetivoOutro?: string;
+}
+
+/** A conta ainda não existe: ela nasce quando o código enviado ao e-mail é digitado no app */
+export interface CadastroPendente {
+  cadastroId: string;
+  emailMascarado: string;
 }
 
 /**
@@ -41,7 +51,7 @@ export interface CadastroRapidoData {
  */
 export async function cadastroRapido(
   dados: CadastroRapidoData,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<CadastroPendente>> {
   const response = await fetch(`${API_URL}/auth/cadastro-rapido`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

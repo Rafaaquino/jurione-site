@@ -124,17 +124,17 @@ const TermsOfUse = () => {
               </tr>
               <tr>
                 <td>Intermediário</td>
-                <td>até 3</td>
+                <td>até 5</td>
                 <td>Recursos de IA com franquia mensal e gestão de usuários.</td>
               </tr>
               <tr>
                 <td>Profissional</td>
-                <td>até 5</td>
+                <td>até 10</td>
                 <td>Recursos de IA com franquia mensal ampliada, relatórios e suporte prioritário.</td>
               </tr>
               <tr>
                 <td>Empresarial</td>
-                <td>até 10</td>
+                <td>até 15</td>
                 <td>
                   Recursos de IA sem franquia mensal fixa (sujeitos ao uso razoável da Cláusula 5.2), relatórios, acesso à
                   API (com limite de requisições), backup automático e suporte prioritário e dedicado.

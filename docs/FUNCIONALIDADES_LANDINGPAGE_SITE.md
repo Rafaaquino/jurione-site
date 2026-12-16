@@ -1,7 +1,7 @@
 # JuriOne Landing Page — Documentação de Funcionalidades
 
 > Documento de referência para LLMs. Descreve toda a estrutura, fluxos, conteúdo e comportamentos do site `jurione.com.br`.
-> **Atualizado em:** 2026-11-30 · **Versão:** 1.7
+> **Atualizado em:** 2026-12-15 · **Versão:** 1.8
 
 ---
 
@@ -420,7 +420,9 @@ Abre inline na mesma página (sem redirecionar para `jurione.app.br`). 4 campos 
 **Fluxo de submit:**
 1. Validação client-side (inline, sem biblioteca de forms)
 2. `POST {VITE_API_URL}/auth/cadastro-rapido` via `cadastroRapido()` de `api.ts`
-3. Sucesso → GTM `trial_signup` (com `office_name` no payload) → exibe tela de confirmação com countdown 3s → redireciona para `{VITE_API_SITE}/auth/login?email=EMAIL&source=campanha`
+3. Sucesso → GTM `trial_signup` (com `office_name` no payload) → tela "Falta só confirmar seu e-mail" com countdown de 3s e o link "Digitar o código agora" → redireciona para `{VITE_API_SITE}/auth/confirmar-email?cadastro=ID` (não depende do GTM carregar)
+
+O modal tem **dois passos**: os dados e, depois, as três perguntas de clique de `src/config/qualificacao.ts` (equipe, processos, o que quer resolver), obrigatórias. A conta só é criada quando o código enviado ao e-mail é digitado no app. Em tela baixa o modal rola.
 4. Erro email duplicado → exibe mensagem inline no modal (não fecha)
 5. Modal fecha ao clicar fora ou pressionar `Escape`; enquanto `loading`, o fechamento é bloqueado
 
@@ -463,7 +465,8 @@ Os planos agora são carregados da API via `usePlanos()` (mesmo hook da home) em
 | Evento | Quando dispara | Payload |
 |--------|---------------|---------|
 | `signup_modal_open` | Ao abrir o modal | `{ plan_name, source: "campanha" }` |
-| `trial_signup` | Cadastro concluído com sucesso | `{ plan_name, source: "campanha", office_name }` |
+| `signup_step_2` | Passo 1 válido, ao abrir as perguntas | `{ plan_name, source: "campanha" }` |
+| `trial_signup` | Cadastro enviado (o e-mail ainda será confirmado no app) | `{ plan_name, source: "campanha", office_name }` |
 | `signup_error` | Erro no cadastro | `{ error_msg }` |
 | `faq_click` | Clique em item do FAQ | `{ faq_question }` |
 
@@ -681,7 +684,7 @@ SITE_CONTACT = {
 
 ## 14. Páginas Legais
 
-Todas renderizadas via `LegalLayout.tsx`. A data "Última atualização" de todas vem de `LEGAL_UPDATED`, derivada de `LEGAL_VERSION` (hoje `2026-11-22`); a identificação do fornecedor vem de `COMPANY`; o canal de privacidade e do encarregado, de `SITE_CONTACT`.
+Todas renderizadas via `LegalLayout.tsx`. A data "Última atualização" de todas vem de `LEGAL_UPDATED`, derivada de `LEGAL_VERSION` (hoje `2026-12-15`); a identificação do fornecedor vem de `COMPANY`; o canal de privacidade e do encarregado, de `SITE_CONTACT`.
 
 | Página | Rota | Conteúdo |
 |--------|------|---------|
@@ -754,5 +757,5 @@ Todas renderizadas via `LegalLayout.tsx`. A data "Última atualização" de toda
 | Botão plano Profissional | Abre modal de cadastro rápido (plano `profissional`) |
 | Botão plano Empresarial | Abre modal de cadastro rápido (plano `empresarial`) |
 | CTA final | Abre modal de cadastro rápido (plano `trial`) |
-| Sucesso no modal | Redirect: `{VITE_API_SITE}/auth/login?email=EMAIL&source=campanha` |
+| Sucesso no modal | Redirect: `{VITE_API_SITE}/auth/confirmar-email?cadastro=ID` |
 | "Já tem conta? Entrar" | `{VITE_API_SITE}/auth/login` |
