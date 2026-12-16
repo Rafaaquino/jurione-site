@@ -35,11 +35,7 @@ export function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <a href="#" className="flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-display font-bold text-xl">
-                  J
-                </span>
-              </div>
+              <img src="/jurione-logo.png" alt="" width={192} height={192} className="w-10 h-10" />
               <span className="font-display font-bold text-2xl">
                 Juri<span className="text-primary">One</span>
               </span>

@@ -41,7 +41,7 @@ const features = [
     icon: Wallet,
     title: "Módulo Financeiro",
     description:
-      "Controle de honorários advocatícios, receitas e despesas. Relatórios financeiros detalhados exportáveis em PDF e Excel.",
+      "Controle de honorários advocatícios, receitas e despesas. Relatórios financeiros detalhados exportáveis em PDF e Excel, emissão de nota fiscal de serviço (NFS-e).",
   },
   {
     icon: BarChart3,
@@ -118,7 +118,9 @@ export function Features() {
             transition={{ delay: 0.2 }}
             className="text-muted-foreground text-lg"
           >
-            Plataforma completa de gestão jurídica para advogados e escritórios de advocacia. IA, processos, clientes, contratos e finanças totalmente integrados.
+            Plataforma completa de gestão jurídica para advogados e escritórios
+            de advocacia. IA, processos, clientes, contratos e finanças
+            totalmente integrados.
           </motion.p>
         </div>
 
@@ -153,11 +155,15 @@ export function Features() {
               >
                 <feature.icon
                   className={`w-6 h-6 ${
-                    feature.highlight ? "text-primary-foreground" : "text-primary"
+                    feature.highlight
+                      ? "text-primary-foreground"
+                      : "text-primary"
                   }`}
                 />
               </div>
-              <h3 className="font-display font-bold text-xl mb-3">{feature.title}</h3>
+              <h3 className="font-display font-bold text-xl mb-3">
+                {feature.title}
+              </h3>
               <p className="text-muted-foreground leading-relaxed">
                 {feature.description}
               </p>

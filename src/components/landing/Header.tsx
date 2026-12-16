@@ -21,11 +21,7 @@ export function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
       <div className="container flex items-center justify-between h-16 md:h-20">
         <a href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg gradient-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-display font-bold text-lg md:text-xl">
-              J
-            </span>
-          </div>
+          <img src="/jurione-logo.png" alt="" width={192} height={192} className="w-8 h-8 md:w-10 md:h-10" />
           <span className="font-display font-bold text-xl md:text-2xl text-foreground">
             Juri<span className="text-primary">One</span>
           </span>

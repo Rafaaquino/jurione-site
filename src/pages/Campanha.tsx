@@ -1508,22 +1508,7 @@ export default function Campanha() {
                 textDecoration: "none",
               }}
             >
-              <div
-                style={{
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "10px",
-                  background: "linear-gradient(135deg, #6366F1, #3B82F6)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "18px",
-                  fontWeight: 900,
-                  color: "#fff",
-                }}
-              >
-                J
-              </div>
+              <img src="/jurione-logo.png" alt="" width={36} height={36} />
               <span
                 style={{ fontSize: "18px", fontWeight: 700, color: "#E2E8F0" }}
               >

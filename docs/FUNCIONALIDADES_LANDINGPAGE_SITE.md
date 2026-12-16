@@ -108,7 +108,7 @@ src/
 
 ### 5.1 Header
 
-- Navbar fixa no topo com logo JuriOne
+- Navbar fixa no topo com logo JuriOne (`public/jurione-logo.png`, a mesma do rodapé e de `/campanha`; favicon em `public/jurione-favicon.png`; `public/logo-schema.png` é a logo dos dados estruturados)
 - Menu de navegação desktop com links âncora para seções: Funcionalidades, Aplicativos, Demo, Preços, Contato
 - Menu hambúrguer para mobile (Radix UI Sheet)
 - Botão "Entrar" → redireciona para `jurione.app.br`
@@ -156,6 +156,8 @@ Grid de **9 funcionalidades** do produto:
 | Calendário e Prazos | — |
 | Notificações | — |
 | Segurança Total | — |
+
+O card **Módulo Financeiro** anuncia a emissão de NFS-e como **"Em breve"**. Só retirar o "Em breve" quando a emissão estiver disponível em produção (hoje o sistema não emite nota).
 
 ---
 
