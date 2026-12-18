@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchPlanosPublicos, type PlanoPublico } from "@/services/planos";
+import { mesclarExtras } from "@/lib/funcionalidades-extras";
 
 export type FeatureStatus = "included" | "limited" | "unavailable";
 
@@ -63,7 +64,7 @@ function buildGrupos(p: PlanoPublico): FeatureGroup[] {
   const iaNote =
     r.ia && tokens !== -1 && tokens > 0 ? formatTokens(tokens) : undefined;
 
-  return [
+  const gruposFixos: FeatureGroup[] = [
     {
       title: "Core",
       features: [
@@ -104,6 +105,9 @@ function buildGrupos(p: PlanoPublico): FeatureGroup[] {
       ],
     },
   ];
+
+  // Extras cadastradas no painel: só vitrine, entram no bloco do grupo escolhido
+  return mesclarExtras(gruposFixos, p.funcionalidades_extras);
 }
 
 function buildLimites(p: PlanoPublico): string {

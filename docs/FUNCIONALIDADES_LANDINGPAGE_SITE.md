@@ -1,7 +1,7 @@
 # JuriOne Landing Page — Documentação de Funcionalidades
 
 > Documento de referência para LLMs. Descreve toda a estrutura, fluxos, conteúdo e comportamentos do site `jurione.com.br`.
-> **Atualizado em:** 2026-12-15 · **Versão:** 1.8
+> **Atualizado em:** 2026-12-18 · **Versão:** 1.9
 
 ---
 
@@ -571,6 +571,14 @@ interface PlanoPublico {
     api_requests: number;
     backup_automatico: boolean;
   };
+  // Extras cadastradas no painel admin (ausente em API antiga)
+  funcionalidades_extras?: {
+    chave: string;
+    nome: string;
+    grupo: "CORE" | "APPS" | "IA" | "OUTROS";
+    ordem: number;
+    incluido: boolean; // o plano tem a funcionalidade?
+  }[];
 }
 ```
 
@@ -585,6 +593,8 @@ export function usePlanos(): UseQueryResult<PlanoView[], Error>
 ```
 
 `PlanoView` inclui `grupos: FeatureGroup[]` já montados com `FeatureStatus` (`"included"` | `"limited"` | `"unavailable"`) e `limites: string` formatado para exibição.
+
+**Funcionalidades extras (só vitrine):** os grupos fixos (Core, Apps disponíveis, IA) recebem, no fim, as extras cadastradas no painel admin, via `mesclarExtras()` (`src/lib/funcionalidades-extras.ts`, com testes em `funcionalidades-extras.test.ts`). Cada extra entra no bloco do seu grupo, ordenada por `ordem` e nome; quem o plano não inclui aparece como `"unavailable"` (riscada). O grupo "Outros" só vira um bloco novo quando tem itens. `Pricing.tsx` e `Campanha.tsx` não mudam: já desenham qualquer lista de grupos. Mudanças no painel aparecem no site sem novo deploy (a API é lida a cada visita, com `staleTime` de 5 min).
 
 ---
 

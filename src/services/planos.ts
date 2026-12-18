@@ -1,3 +1,5 @@
+import type { FuncionalidadeExtraPublica } from "@/lib/funcionalidades-extras";
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 export interface RecursosPlanoPublico {
@@ -47,6 +49,8 @@ export interface PlanoPublico {
   ordem: number;
   destaque: boolean;
   popular: boolean;
+  /** Funcionalidades extras da vitrine (cadastradas no painel). Ausente em API antiga. */
+  funcionalidades_extras?: FuncionalidadeExtraPublica[];
 }
 
 export async function fetchPlanosPublicos(): Promise<PlanoPublico[]> {
